@@ -76,7 +76,6 @@ function filterTabArray(raw) {
     const arr = JSON.parse(raw);
     if (!Array.isArray(arr)) return null;
     const kept = arr.filter((t) => t && keepPages.includes(pageOf(t.link)));
-    // 也干掉直播/活动（防止 link 字段名变了但 page 不是标准三个）
     const kept2 =
       kept.length >= 2
         ? kept
@@ -98,7 +97,6 @@ try {
   let out = null;
 
   if (/\/api\/alexa\/homepage\/hub/.test(url)) {
-    // 深度 2：result 下的 bottom_tabs / buffer_bottom_tabs
     let f = scanFields(body, 2, [
       "bottom_tabs",
       "buffer_bottom_tabs",
@@ -108,14 +106,11 @@ try {
     out = splice(body, f, (k, raw) => filterTabArray(raw));
     if (out) body = out;
 
-    // 再扫深度 1 / 3，防止结构变化
     for (const d of [1, 3]) {
       f = scanFields(body, d, ["bottom_tabs", "buffer_bottom_tabs", "bottom_tab_list"]);
       out = splice(body, f, (k, raw) => filterTabArray(raw));
       if (out) body = out;
     }
-
-    $notify("拼多多字符串方案", "hub已处理", "若仍5个则客户端未采用该字段");
   } else if (/\/hungary\/(window\/)?global\//.test(url)) {
     const f = scanFields(body, 1, ["list"]);
     out = splice(body, f, (k, raw) => {
@@ -139,8 +134,6 @@ try {
     });
     if (out) body = out;
   }
-} catch (e) {
-  $notify("拼多多脚本异常", String(e), "");
-}
+} catch (e) {}
 
 $done({ body });
