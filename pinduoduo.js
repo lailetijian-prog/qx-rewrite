@@ -1,186 +1,143 @@
-// 拼多多 UI 精简
-// 策略：不删数组元素（避免客户端忽略），把直播/活动 tab 隐藏或改成首页
+// 拼多多底栏 - 字符串级处理（参考 ZenmoFeiShi）
+// 避免 JSON 序列化导致客户端校验/回退
 
 const url = $request.url;
 let body = $response.body;
 if (!body) $done({});
 
+const keepPages = ["index.html", "chat_list.html", "personal.html"];
+
 function pageOf(link) {
-  return String(link || "")
-    .toLowerCase()
-    .split("?")[0]
-    .split("#")[0];
+  return String(link || "").split("?")[0].split("#")[0];
 }
 
-function isBadTab(item) {
-  if (!item || typeof item !== "object") return true;
-  const link = pageOf(item.link || item.url || item.path || item.page || "");
-  const raw = String(item.link || item.url || "").toLowerCase();
-  const name = String(item.name || item.title || item.text || "").toLowerCase();
-  const all = link + " " + raw + " " + name;
-  if (/pdd_live|live_tab|live_list|video|player|short_video/.test(all)) return true;
-  if (/attendance|promotiontab|promotion_source|dc_home_tab|签到|活动|领券|大额券/.test(all)) return true;
-  if (/cart|shopping_cart|duo_duo|duoduo_grocery|buy_list/.test(all)) return true;
-  return false;
+function scanFields(s, depthWant, keys) {
+  const found = {};
+  let depth = 0,
+    i = 0,
+    n = s.length,
+    lastKey = null,
+    keyDepth = -1;
+  while (i < n) {
+    const c = s[i];
+    if (c === '"') {
+      let j = i + 1;
+      while (j < n && s[j] !== '"') j += s[j] === "\\" ? 2 : 1;
+      const str = s.slice(i + 1, j);
+      let k = j + 1;
+      while (k < n && /\s/.test(s[k])) k++;
+      if (s[k] === ":" && depth === depthWant && keys.includes(str)) {
+        lastKey = str;
+        keyDepth = depth;
+        k++;
+        while (k < n && /\s/.test(s[k])) k++;
+        found[str] = { start: k };
+        i = k;
+        continue;
+      }
+      i = j + 1;
+      continue;
+    }
+    if (c === "{" || c === "[") depth++;
+    else if (c === "}" || c === "]") {
+      depth--;
+      if (lastKey && depth === keyDepth && found[lastKey].end === undefined) {
+        found[lastKey].end = i + 1;
+        lastKey = null;
+      }
+    } else if (lastKey && depth === keyDepth && c === ",") {
+      if (found[lastKey].end === undefined) found[lastKey].end = i;
+      lastKey = null;
+    }
+    i++;
+  }
+  return found;
 }
 
-function isGoodTab(item) {
-  if (!item || typeof item !== "object") return false;
-  const link = pageOf(item.link || item.url || item.path || item.page || "");
-  const name = String(item.name || item.title || item.text || "").toLowerCase();
-  if (/index\.html$|(^|[\/_-])index([\/_-]|\.html|$)/.test(link)) return true;
-  if (/chat_list|chat\.html|message/.test(link)) return true;
-  if (/personal\.html|(^|[\/_-])personal([\/_-]|\.html|$)|\/mine|\/user/.test(link)) return true;
-  if (/首页|聊天|消息|个人|我的/.test(name)) return true;
-  return false;
-}
-
-// 隐藏坏 tab：尽量打隐藏标记，并改成跳转首页
-function neutralizeTab(item) {
-  if (!item || typeof item !== "object") return item;
-  const clone = item;
-  // 常见显示控制字段
-  const hideKeys = [
-    "is_show",
-    "isShow",
-    "show",
-    "display",
-    "is_display",
-    "visible",
-    "is_visible",
-    "enable",
-    "enabled",
-    "is_enable",
-    "is_enabled",
-    "selected",
-    "can_show",
-    "canShow"
-  ];
-  for (const k of hideKeys) {
-    if (k in clone) {
-      if (typeof clone[k] === "boolean") clone[k] = false;
-      else if (typeof clone[k] === "number") clone[k] = 0;
-      else if (typeof clone[k] === "string") clone[k] = "0";
+function splice(s, found, fn) {
+  const items = Object.keys(found)
+    .map((k) => ({ k, ...found[k] }))
+    .filter((x) => x.end > x.start)
+    .sort((a, b) => b.start - a.start);
+  let changed = false;
+  for (const it of items) {
+    const raw = s.slice(it.start, it.end);
+    const rep = fn(it.k, raw);
+    if (rep !== null && rep !== raw) {
+      s = s.slice(0, it.start) + rep + s.slice(it.end);
+      changed = true;
     }
   }
-  // 强制写一遍隐藏
-  clone.is_show = false;
-  clone.show = 0;
-  clone.display = 0;
-  clone.visible = false;
-  clone.enable = false;
-  clone.enabled = false;
-  // 改成首页，避免点到直播/活动
-  if (clone.link) clone.link = "index.html";
-  if (clone.url) clone.url = "index.html";
-  if (clone.page) clone.page = "index.html";
-  // 清空文案/图标，降低存在感
-  if (clone.name) clone.name = "";
-  if (clone.title) clone.title = "";
-  if (clone.text) clone.text = "";
-  if (clone.icon) clone.icon = "";
-  if (clone.image) clone.image = "";
-  if (clone.selected_image) clone.selected_image = "";
-  if (clone.badge) clone.badge = "";
-  if (clone.red_dot != null) clone.red_dot = 0;
-  return clone;
+  return changed ? s : null;
 }
 
-function processTabs(arr) {
-  if (!Array.isArray(arr)) return arr;
-  // 方案A：直接只留好的（有的客户端吃这套）
-  const good = arr.filter((t) => !isBadTab(t));
-  // 方案B：坏的隐藏但保留坑位
-  const masked = arr.map((t) => (isBadTab(t) ? neutralizeTab(t) : t));
-
-  // 优先返回精简后的 3 个；若客户端不认，至少 masked 降低影响
-  // 这里同时写回：先用 good（3个）
-  return good.length >= 1 ? good : masked;
-}
-
-function looksLikeTabs(arr) {
-  if (!Array.isArray(arr) || arr.length < 3 || arr.length > 10) return false;
-  let hit = 0;
-  for (const it of arr) {
-    if (it && typeof it === "object" && (it.link || it.url || it.path || it.page)) hit++;
-  }
-  return hit >= 3;
-}
-
-function walk(node, depth) {
-  if (!node || depth > 8) return;
-  if (Array.isArray(node)) {
-    for (let i = 0; i < node.length; i++) walk(node[i], depth + 1);
-    return;
-  }
-  if (typeof node !== "object") return;
-  for (const key of Object.keys(node)) {
-    const val = node[key];
-    if (Array.isArray(val) && looksLikeTabs(val)) {
-      node[key] = processTabs(val);
-    } else {
-      walk(val, depth + 1);
-    }
+function filterTabArray(raw) {
+  try {
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return null;
+    const kept = arr.filter((t) => t && keepPages.includes(pageOf(t.link)));
+    // 也干掉直播/活动（防止 link 字段名变了但 page 不是标准三个）
+    const kept2 =
+      kept.length >= 2
+        ? kept
+        : arr.filter((t) => {
+            const p = pageOf(t && t.link);
+            const s = String((t && t.link) || "").toLowerCase();
+            if (/pdd_live|live_tab|attendance|promotiontab|dc_home_tab/.test(s)) return false;
+            if (keepPages.includes(p)) return true;
+            return false;
+          });
+    if (!kept2.length || kept2.length === arr.length) return null;
+    return JSON.stringify(kept2);
+  } catch (e) {
+    return null;
   }
 }
 
 try {
-  const obj = JSON.parse(body);
+  let out = null;
 
   if (/\/api\/alexa\/homepage\/hub/.test(url)) {
-    const r = obj.result || obj.data || obj;
-    let sample = "";
-    if (r && typeof r === "object") {
-      for (const k of ["bottom_tabs", "buffer_bottom_tabs", "bottom_tab_list", "tabs"]) {
-        if (Array.isArray(r[k]) && r[k].length) {
-          // 采样一个坏 tab 的字段名
-          const bad = r[k].find(isBadTab) || r[k][1] || r[k][0];
-          if (bad && typeof bad === "object") {
-            sample = Object.keys(bad).slice(0, 20).join(",");
-          }
-          r[k] = processTabs(r[k]);
-        }
-      }
-      delete r.icon_set;
-      delete r.search_bar_hot_query;
-      delete r.top_skin;
-      if (r.dy_module && typeof r.dy_module === "object") {
-        delete r.dy_module.irregular_banner_dy;
-        delete r.dy_module.irregular_banner;
-      }
+    // 深度 2：result 下的 bottom_tabs / buffer_bottom_tabs
+    let f = scanFields(body, 2, [
+      "bottom_tabs",
+      "buffer_bottom_tabs",
+      "bottom_tab_list",
+      "tabs"
+    ]);
+    out = splice(body, f, (k, raw) => filterTabArray(raw));
+    if (out) body = out;
+
+    // 再扫深度 1 / 3，防止结构变化
+    for (const d of [1, 3]) {
+      f = scanFields(body, d, ["bottom_tabs", "buffer_bottom_tabs", "bottom_tab_list"]);
+      out = splice(body, f, (k, raw) => filterTabArray(raw));
+      if (out) body = out;
     }
-    walk(obj, 0);
-    $notify(
-      "拼多多底栏已处理",
-      "已过滤直播/活动",
-      sample ? "字段:" + sample : "ok"
-    );
-    body = JSON.stringify(obj);
+
+    $notify("拼多多字符串方案", "hub已处理", "若仍5个则客户端未采用该字段");
   } else if (/\/hungary\/(window\/)?global\//.test(url)) {
-    if (Array.isArray(obj.list)) obj.list = [];
-    if (obj.result && Array.isArray(obj.result.list)) obj.result.list = [];
-    if (obj.data && Array.isArray(obj.data.list)) obj.data.list = [];
-    body = JSON.stringify(obj);
+    const f = scanFields(body, 1, ["list"]);
+    out = splice(body, f, (k, raw) => {
+      try {
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) && arr.length ? "[]" : null;
+      } catch (e) {
+        return null;
+      }
+    });
+    if (out) body = out;
   } else if (/\/api\/growth\/nagato\/app\/index\/gather/.test(url)) {
-    const disable = (o) => {
-      if (!o || typeof o !== "object") return;
-      if (o.newer_index_banner) o.newer_index_banner = { valid_data: false };
-      if (o.push_banner) o.push_banner = { valid_data: false };
-    };
-    disable(obj);
-    disable(obj.result);
-    disable(obj.data);
-    body = JSON.stringify(obj);
-  } else if (/\/api\/philo\/personal\/hub/.test(url)) {
-    delete obj.monthly_card_entrance;
-    delete obj.personal_center_style_v2_vo;
-    delete obj.title_bar_items;
-    delete obj.personal_banner;
-    if (obj.icon_set) {
-      delete obj.icon_set.icons;
-      delete obj.icon_set.top_personal_icons;
-    }
-    body = JSON.stringify(obj);
+    const f = scanFields(body, 1, ["newer_index_banner", "push_banner"]);
+    out = splice(body, f, (k, raw) => {
+      try {
+        const o = JSON.parse(raw);
+        return o && typeof o === "object" ? '{"valid_data":false}' : null;
+      } catch (e) {
+        return null;
+      }
+    });
+    if (out) body = out;
   }
 } catch (e) {
   $notify("拼多多脚本异常", String(e), "");
