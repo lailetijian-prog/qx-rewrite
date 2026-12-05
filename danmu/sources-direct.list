@@ -1,0 +1,52 @@
+# 弹幕本地优先 · 五源直连（爱奇艺 / 优酷 / 腾讯视频 / 芒果TV / B站）
+# 用途：脚本抓弹幕时走手机本地 IP，减少机房 IP 被风控
+# 引用：
+# [filter_remote]
+# https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/danmu/sources-direct.list, tag=弹幕五源直连, force-policy=direct, update-interval=172800, enabled=true
+#
+# 请放在其它可能把这些域名指到代理的规则之前（优先级靠前）
+# 注意：腾讯未使用整个 qq.com，避免微信等被强制直连
+
+# ===== 爱奇艺 =====
+host-suffix, iqiyi.com, direct
+host-suffix, iq.com, direct
+host-suffix, qiyi.com, direct
+host-suffix, qy.net, direct
+host-suffix, iqiyipic.com, direct
+host-suffix, 71.am, direct
+
+# ===== 优酷 =====
+host-suffix, youku.com, direct
+host-suffix, ykimg.com, direct
+host-suffix, youku.com, direct
+host-suffix, soku.com, direct
+host-suffix, tudou.com, direct
+host-suffix, ykcloud.alibaba.com, direct
+
+# ===== 腾讯视频（尽量收窄，不含整站 qq.com）=====
+host-suffix, video.qq.com, direct
+host-suffix, v.qq.com, direct
+host-suffix, tt.video.qq.com, direct
+host-suffix, vv.video.qq.com, direct
+host-suffix, l.qq.com, direct
+host-suffix, andl.video.qq.com, direct
+host-suffix, btrace.video.qq.com, direct
+host-keyword, .video.qq.com, direct
+
+# ===== 芒果TV =====
+host-suffix, mgtv.com, direct
+host-suffix, hitv.com, direct
+host-suffix, hunantv.com, direct
+host-suffix, imgo.tv, direct
+
+# ===== 哔哩哔哩 =====
+host-suffix, bilibili.com, direct
+host-suffix, bilibili.cn, direct
+host-suffix, bilibili.tv, direct
+host-suffix, bilivideo.com, direct
+host-suffix, bilivideo.cn, direct
+host-suffix, hdslb.com, direct
+host-suffix, b23.tv, direct
+host-suffix, biliapi.net, direct
+host-suffix, biliapi.com, direct
+host-suffix, bilicdn1.com, direct
