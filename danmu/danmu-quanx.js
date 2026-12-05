@@ -23,6 +23,18 @@
     }
 
     var origin = String(originResponse.body || "");
+    // 搜索结果优先级：B站 > 爱奇艺 > 腾讯 > 优酷 > 芒果。
+    var priorityBefore = origin;
+    origin = origin.replace(
+      'var local = null;\\nif (localB || localT || localY || localQ || localM) local = (localB || []).concat(localT || []).concat(localY || []).concat(localQ || []).concat(localM || []);',
+      'var local = null;\\nif (localB || localT || localY || localQ || localM) local = (localB || []).concat(localQ || []).concat(localT || []).concat(localY || []).concat(localM || []);'
+    );
+    if (origin === priorityBefore) {
+      log("搜索源排序调整失败，已停止执行");
+      $done({});
+      return;
+    }
+
     var before = origin;
     origin = origin.replace(
       /function doneJSON\(obj\)\s*\{\s*\$done\(\{\s*response:\s*\{\s*status:\s*200,\s*headers:\s*\{\s*"Content-Type":\s*"application\/json; charset=utf-8"\s*\},\s*body:\s*JSON\.stringify\(obj\)\s*\}\s*\}\);\s*\}/,
