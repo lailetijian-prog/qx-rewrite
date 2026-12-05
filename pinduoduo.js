@@ -1,5 +1,6 @@
-// 拼多多底栏 - 字符串级处理（参考 ZenmoFeiShi）
-// 避免 JSON 序列化导致客户端校验/回退
+// 拼多多页面净化（Quantumult X）
+// 保留原有底栏处理；额外清空个人中心/聊天页下方的推荐商品区块。
+// 采用局部字符串替换，避免整包 JSON 序列化改变响应格式。
 
 const url = $request.url;
 let body = $response.body;
@@ -13,11 +14,7 @@ function pageOf(link) {
 
 function scanFields(s, depthWant, keys) {
   const found = {};
-  let depth = 0,
-    i = 0,
-    n = s.length,
-    lastKey = null,
-    keyDepth = -1;
+  let depth = 0, i = 0, n = s.length, lastKey = null, keyDepth = -1;
   while (i < n) {
     const c = s[i];
     if (c === '"') {
@@ -25,12 +22,12 @@ function scanFields(s, depthWant, keys) {
       while (j < n && s[j] !== '"') j += s[j] === "\\" ? 2 : 1;
       const str = s.slice(i + 1, j);
       let k = j + 1;
-      while (k < n && /\s/.test(s[k])) k++;
+      while (k < n && /\\s/.test(s[k])) k++;
       if (s[k] === ":" && depth === depthWant && keys.includes(str)) {
         lastKey = str;
         keyDepth = depth;
         k++;
-        while (k < n && /\s/.test(s[k])) k++;
+        while (k < n && /\\s/.test(s[k])) k++;
         found[str] = { start: k };
         i = k;
         continue;
@@ -56,8 +53,8 @@ function scanFields(s, depthWant, keys) {
 
 function splice(s, found, fn) {
   const items = Object.keys(found)
-    .map((k) => ({ k, ...found[k] }))
-    .filter((x) => x.end > x.start)
+    .map(k => ({ k, ...found[k] }))
+    .filter(x => x.end > x.start)
     .sort((a, b) => b.start - a.start);
   let changed = false;
   for (const it of items) {
@@ -75,19 +72,9 @@ function filterTabArray(raw) {
   try {
     const arr = JSON.parse(raw);
     if (!Array.isArray(arr)) return null;
-    const kept = arr.filter((t) => t && keepPages.includes(pageOf(t.link)));
-    const kept2 =
-      kept.length >= 2
-        ? kept
-        : arr.filter((t) => {
-            const p = pageOf(t && t.link);
-            const s = String((t && t.link) || "").toLowerCase();
-            if (/pdd_live|live_tab|attendance|promotiontab|dc_home_tab/.test(s)) return false;
-            if (keepPages.includes(p)) return true;
-            return false;
-          });
-    if (!kept2.length || kept2.length === arr.length) return null;
-    return JSON.stringify(kept2);
+    const kept = arr.filter(t => t && keepPages.includes(pageOf(t.link)));
+    if (!kept.length || kept.length === arr.length) return null;
+    return JSON.stringify(kept);
   } catch (e) {
     return null;
   }
@@ -96,41 +83,40 @@ function filterTabArray(raw) {
 try {
   let out = null;
 
-  if (/\/api\/alexa\/homepage\/hub/.test(url)) {
-    let f = scanFields(body, 2, [
-      "bottom_tabs",
-      "buffer_bottom_tabs",
-      "bottom_tab_list",
-      "tabs"
-    ]);
-    out = splice(body, f, (k, raw) => filterTabArray(raw));
-    if (out) body = out;
-
-    for (const d of [1, 3]) {
-      f = scanFields(body, d, ["bottom_tabs", "buffer_bottom_tabs", "bottom_tab_list"]);
+  if (/\\/api\\/alexa\\/homepage\\/hub/.test(url)) {
+    for (const d of [2, 1, 3]) {
+      const f = scanFields(body, d, [
+        "bottom_tabs", "buffer_bottom_tabs", "bottom_tab_list", "tabs"
+      ]);
       out = splice(body, f, (k, raw) => filterTabArray(raw));
       if (out) body = out;
     }
-  } else if (/\/hungary\/(window\/)?global\//.test(url)) {
+  } else if (/\\/hungary\\/(window\\/)?global\\//.test(url)) {
     const f = scanFields(body, 1, ["list"]);
     out = splice(body, f, (k, raw) => {
       try {
         const arr = JSON.parse(raw);
         return Array.isArray(arr) && arr.length ? "[]" : null;
-      } catch (e) {
-        return null;
-      }
+      } catch (e) { return null; }
     });
     if (out) body = out;
-  } else if (/\/api\/growth\/nagato\/app\/index\/gather/.test(url)) {
+  } else if (/\\/api\\/growth\\/nagato\\/app\\/index\\/gather/.test(url)) {
     const f = scanFields(body, 1, ["newer_index_banner", "push_banner"]);
     out = splice(body, f, (k, raw) => {
       try {
         const o = JSON.parse(raw);
         return o && typeof o === "object" ? '{"valid_data":false}' : null;
-      } catch (e) {
-        return null;
-      }
+      } catch (e) { return null; }
+    });
+    if (out) body = out;
+  } else if (/\\/api\\/oak\\/integration\\/render/.test(url)) {
+    // 拼多多个人中心/聊天页下方的推荐商品区块
+    const f = scanFields(body, 1, ["bottom_section_list"]);
+    out = splice(body, f, (k, raw) => {
+      try {
+        const value = JSON.parse(raw);
+        return Array.isArray(value) && value.length ? "[]" : null;
+      } catch (e) { return null; }
     });
     if (out) body = out;
   }
