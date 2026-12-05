@@ -22,12 +22,12 @@ function scanFields(s, depthWant, keys) {
       while (j < n && s[j] !== '"') j += s[j] === "\\" ? 2 : 1;
       const str = s.slice(i + 1, j);
       let k = j + 1;
-      while (k < n && /\\s/.test(s[k])) k++;
+      while (k < n && /\s/.test(s[k])) k++;
       if (s[k] === ":" && depth === depthWant && keys.includes(str)) {
         lastKey = str;
         keyDepth = depth;
         k++;
-        while (k < n && /\\s/.test(s[k])) k++;
+        while (k < n && /\s/.test(s[k])) k++;
         found[str] = { start: k };
         i = k;
         continue;
@@ -83,7 +83,7 @@ function filterTabArray(raw) {
 try {
   let out = null;
 
-  if (/\\/api\\/alexa\\/homepage\\/hub/.test(url)) {
+  if (/\/api\/alexa\/homepage\/hub/.test(url)) {
     for (const d of [2, 1, 3]) {
       const f = scanFields(body, d, [
         "bottom_tabs", "buffer_bottom_tabs", "bottom_tab_list", "tabs"
@@ -91,7 +91,7 @@ try {
       out = splice(body, f, (k, raw) => filterTabArray(raw));
       if (out) body = out;
     }
-  } else if (/\\/hungary\\/(window\\/)?global\\//.test(url)) {
+  } else if (/\/hungary\/(window\/)?global\//.test(url)) {
     const f = scanFields(body, 1, ["list"]);
     out = splice(body, f, (k, raw) => {
       try {
@@ -100,7 +100,7 @@ try {
       } catch (e) { return null; }
     });
     if (out) body = out;
-  } else if (/\\/api\\/growth\\/nagato\\/app\\/index\\/gather/.test(url)) {
+  } else if (/\/api\/growth\/nagato\/app\/index\/gather/.test(url)) {
     const f = scanFields(body, 1, ["newer_index_banner", "push_banner"]);
     out = splice(body, f, (k, raw) => {
       try {
@@ -109,7 +109,7 @@ try {
       } catch (e) { return null; }
     });
     if (out) body = out;
-  } else if (/\\/api\\/oak\\/integration\\/render/.test(url)) {
+  } else if (/\/api\/oak\/integration\/render/.test(url)) {
     // 拼多多个人中心/聊天页下方的推荐商品区块
     const f = scanFields(body, 1, ["bottom_section_list"]);
     out = splice(body, f, (k, raw) => {
