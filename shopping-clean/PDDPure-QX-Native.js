@@ -59,6 +59,25 @@
   }
 
   try {
+    // Port Surge Map Local responses: return empty JSON instead of rejecting these API calls.
+    if (url.includes("/api/cappuccino/splash")) return $done({ body: "{}" });
+    if (url.includes("/api/growth/nagato/app/index/gather")) {
+      return $done({ body: JSON.stringify({ newer_index_banner: { valid_data: false }, push_banner: { valid_data: false } }) });
+    }
+    if (url.includes("/api/light/live_tab/query/live_red_dot")) {
+      return $done({ body: JSON.stringify({ success: true, error_code: 1000000, result: { red_dot_result_list: [] } }) });
+    }
+    if (/\/api\/(?:aquarius|flow)\/hungary\/(?:window\/)?global\//.test(url)) {
+      return $done({ body: JSON.stringify({ result: { list: [] }, list: [] }) });
+    }
+    if (/m\.pinduoduo\.net\/(?:vlayer_tab_popup\.html|mhu_lucky_prefetch\.json)/.test(url)) {
+      return $done({ body: "{}" });
+    }
+    if (/\/search_hotquery(?:\?|$)/.test(url) ||
+        /\/api\/(?:zaire_biz\/chat\/resource\/get_list_data|caterham\/v\d+\/query\/(?:new_chat_group|personal|my_order_group|order_express_group|order_detail_group|likes)(?:_elder)?|aristotle\/(?:unrated_order_for_unreceived_tab|query_order_list_tabs_element)|engels\/(?:reviews\/require\/append|wait\/receive\/review)|brand-olay\/goods_detail\/bybt_guide|buffon\/nasus\/recommend|alexa\/goods\/back_up|phantom\/gbdbpdv\/extra|manufacturer\/cross\/shortcut\/list|dunkirk\/liveactivity\/push\/create\/url\/report)(?:\?|$)/.test(url)) {
+      return $done({ body: "{}" });
+    }
+
     // 快递包裹红包推广秒空
     if (url.includes("/waybill/red_packet/goods_list")) {
       return $done({ body: rawBody.replace(/"list"\s*:\s*\[[\s\S]*\]/, '"list":[]') });
