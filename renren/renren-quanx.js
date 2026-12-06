@@ -114,7 +114,7 @@ var $httpClient = {
       url: options.url,
       method: "GET",
       headers: options.headers || {},
-      timeout: (options.timeout || 8000) * 1000,
+      timeout: options.timeout || 8000,
       opts: { policy: policy }
     }).then(function(resp) {
       callback(null, {status: resp.statusCode, headers: resp.headers || {}}, resp.body || "");
