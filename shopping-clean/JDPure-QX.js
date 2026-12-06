@@ -1,3 +1,8 @@
+// Quantumult X adapter: bridge Surge persistent storage calls to QX preferences.
+const $persistentStore = {
+  read: function (key) { try { return $prefs.valueForKey(key); } catch (_) { return null; } },
+  write: function (value, key) { try { return $prefs.setValueForKey(String(value), key); } catch (_) { return false; } }
+};
 // JDPure.v17.js — 京东 16.2+ / 京东外卖 界面精简与去广告脚本 (Hey-sayiwanna)
 // v17：新增开关「我的页保留钱包」（默认关）：打开后京东「我的」的钱包栏（白条 / 金条 / 银行卡 / 钱包）和京东外卖「我的」的钱包楼层原样保留
 // v16：京东外卖 App 首页顶部「钓个外卖」横条和「超级补贴」恢复原样（v15 的空楼层占位会多出一条白条），京东 App 秒送页照旧去掉
@@ -20,15 +25,30 @@ function jdpure() {
   const ua = (() => { const h = ($request && $request.headers) || {}; for (const k of Object.keys(h)) if (k.toLowerCase() === "user-agent") return String(h[k]); return ""; })();
 
   // 1. 开关：Surge 参数 → 京东「设置 → 去广告设置」里保存的值（优先）
-  const args = { top_keep_tejia: 0, top_keep_new: 0, keep_wallet: 0 };
+  const args = { top_keep_tejia: 1, top_keep_new: 0, keep_wallet: 0 };
   const ARG_MAP = { "顶栏保留特价": "top_keep_tejia", "顶栏保留新品": "top_keep_new", top_keep_tejia: "top_keep_tejia", top_keep_new: "top_keep_new", "我的保留钱包": "keep_wallet", keep_wallet: "keep_wallet" };
-  const prefs = (typeof $prefs !== "undefined") ? $prefs : null;
-  const readStore = (k) => { try { return prefs ? prefs.valueForKey(k) : null; } catch (_) { return null; } };
-  const writeStore = (v, k) => { try { return prefs ? prefs.setValueForKey(String(v), k) : false; } catch (_) { return false; } };
+  const store = typeof $persistentStore !== "undefined" ? $persistentStore : null;
+  const readStore = (k) => { try { return store ? store.read(k) : null; } catch (_) { return null; } };
+  const writeStore = (v, k) => { try { if (store) store.write(v, k); } catch (_) {} };
+  if (typeof $argument === "string" && $argument) {
+    for (const pair of $argument.split("&")) {
+      const eq = pair.indexOf("=");
+      if (eq <= 0) continue;
+      let k = pair.slice(0, eq).trim(), v = pair.slice(eq + 1).trim();
+      try { k = decodeURIComponent(k); v = decodeURIComponent(v); } catch (_) {}
+      const key = ARG_MAP[k];
+      if (key && v !== "" && !v.startsWith("{{{")) args[key] = Number(v) ? 1 : 0;
+    }
+  }
+  const SETTINGS_KEY = "JDPure_settings";
+  let saved = null;
+  try { const raw = readStore(SETTINGS_KEY); if (raw) saved = JSON.parse(raw); } catch (_) { saved = null; }
+  if (saved && typeof saved === "object") for (const k of Object.keys(args)) if (k in saved) args[k] = Number(saved[k]) ? 1 : 0;
 
   // 2. 请求阶段：只有本地设置页
-  if (typeof $response === "undefined") return $done({});
-
+  if (typeof $response === "undefined") {
+    return /^https?:\/\/pro\.m\.jd\.com\/jdpure\//.test(url) ? settingsPage() : $done({});
+  }
   const body = $response && typeof $response.body === "string" ? $response.body : "";
   if (body.length < 10) return $done({});
 
@@ -38,6 +58,17 @@ function jdpure() {
   const m = url.match(/[?&]functionId=([^&#]+)/);
   let fid = m ? m[1] : "";
   try { fid = decodeURIComponent(fid); } catch (_) {}
+
+  // Ported local responses for non-essential ad/tracking endpoints.
+  if (/^https?:\\/\\/sh\\.jd\\.com\\/j\\//.test(url)) return $done({ body: '{"code":"0","state":"1"}' });
+  if (/^https?:\\/\\/ccc-x\\.jd\\.com\\/dsp\\//.test(url)) return $done({ body: '{"state":"1"}' });
+  if (/(?:mars|uranus|saturn)\\.jd\\.com\\/log\\/|perf(?:-lite)?\\.m\\.jd\\.com\\/app_monitor\\/|ex\\.m\\.jd\\.com\\/exception_monitor\\/|cactus\\.jd\\.com\\/behavior_report|h5speed\\.m\\.jd\\.com\\/|cltm\\.jd\\.com\\/event\\/|anti-sdk-report\\.m\\.jd\\.com\\/|dsap\\.jd\\.com\\/api\\/v\\d+\\/websdk\\/report|mllog\\.jd\\.com\\/|policy\\.jd\\.com\\/m\\/log\\/|sgm-w\\.jd\\.com\\/h5|talos-transfer\\.jd\\.com\\/upload/.test(url)) return $done({ body: '{"code":0,"c":"0","errCode":"0"}' });
+  if (fid === "cfc_traces") return $done({ body: '{"result":"请求成功","resultCode":"1"}' });
+  if (/^(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\\w*|bottomNavigationCorner\\w*)$/.test(fid)) return $done({ body: '{"code":"0","subCode":"0","isShow":"0","msg":"success","result":{},"success":true}' });
+  if (fid === "cornerCarousel") return $done({ body: '{"code":"0","bizCode":"0","message":"success","data":{"cornerInfoList":[]}}' });
+  if (fid === "getBubbleInfo") return $done({ body: '{"code":"0","result":[]}' });
+  if (fid === "searchBoxWord") return $done({ body: '{"code":"0","data":[],"list":[]}' });
+  if (fid === "search_recommendRanking") return $done({ body: '{"code":"0","result":[]}' });
   // 商品详情（约 200 KB，下单主流程）不整包解析再生成，只把「BottomTipBar」这一段原样剪掉，其余一个字节都不动
   if (fid === "wareBusiness") {
     const cut = cutKey(body, "BottomTipBar");
