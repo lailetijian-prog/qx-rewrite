@@ -22,7 +22,9 @@ function jdpure() {
   // 1. 开关：Surge 参数 → 京东「设置 → 去广告设置」里保存的值（优先）
   const args = { top_keep_tejia: 0, top_keep_new: 0, keep_wallet: 0 };
   const ARG_MAP = { "顶栏保留特价": "top_keep_tejia", "顶栏保留新品": "top_keep_new", top_keep_tejia: "top_keep_tejia", top_keep_new: "top_keep_new", "我的保留钱包": "keep_wallet", keep_wallet: "keep_wallet" };
-
+  const prefs = (typeof $prefs !== "undefined") ? $prefs : null;
+  const readStore = (k) => { try { return prefs ? prefs.valueForKey(k) : null; } catch (_) { return null; } };
+  const writeStore = (v, k) => { try { return prefs ? prefs.setValueForKey(String(v), k) : false; } catch (_) { return false; } };
 
   // 2. 请求阶段：只有本地设置页
   if (typeof $response === "undefined") return $done({});
