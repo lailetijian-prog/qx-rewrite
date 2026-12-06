@@ -185,7 +185,7 @@ function parseFileName(name) {
 function err(message) { return {errorCode:1,success:false,errorMessage:String(message||"Renren API error")}; }
 async function handle(request) {
   if(request.method==="OPTIONS") return json({});
-  const url=new URL(request.url), path=url.pathname.replace(/\/+$/,"");
+  const url=new URL(request.url), path=url.pathname==="/" ? "/" : url.pathname.replace(/\/+$/,"");
   if(path==="/") return json({name:"Renren Danmaku API",version:"1.0.0",api:"DandanPlay v2 compatible"});
   if(path==="/api/v2/search/anime"||path==="/api/v2/search/episodes") {
     const keyword=url.searchParams.get("anime")||url.searchParams.get("keyword")||url.searchParams.get("q")||"";
