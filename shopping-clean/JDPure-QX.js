@@ -49,6 +49,7 @@ function jdpure() {
   if (typeof $response === "undefined") {
     return /^https?:\/\/pro\.m\.jd\.com\/jdpure\//.test(url) ? settingsPage() : $done({});
   }
+  try { console.log("[JDPure-QX] RESPONSE HIT " + url); } catch (_) {}
   const body = $response && typeof $response.body === "string" ? $response.body : "";
   if (body.length < 10) return $done({});
 
@@ -58,6 +59,7 @@ function jdpure() {
   const m = url.match(/[?&]functionId=([^&#]+)/);
   let fid = m ? m[1] : "";
   try { fid = decodeURIComponent(fid); } catch (_) {}
+  try { console.log("[JDPure-QX] functionId=" + fid + " body=" + body.length); } catch (_) {}
 
   // Ported local responses for non-essential ad/tracking endpoints.
   if (/^https?:\/\/sh\.jd\.com\/j\//.test(url)) return $done({ body: '{"code":"0","state":"1"}' });
