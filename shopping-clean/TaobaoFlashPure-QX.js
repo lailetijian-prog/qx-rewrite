@@ -4,8 +4,9 @@
 // 统一在「我的 → 更多功能 → 去广告设置」管理首页顶部按钮（默认精简 / 自选顺序 / 全部去除）；修复删除金刚区触发 homepagev1.static 静态容灾复活及丢失筛选栏的问题
 function tbpure() {
   const url = (typeof $request !== "undefined" && $request && $request.url) || "";
-  const rStore = (k) => null;
-  const wStore = (v, k) => false;
+  const prefs = (typeof $prefs !== "undefined") ? $prefs : null;
+  const rStore = (k) => { try { return prefs ? prefs.valueForKey(k) : null; } catch (_) { return null; } };
+  const wStore = (v, k) => { try { return prefs ? prefs.setValueForKey(String(v), k) : false; } catch (_) { return false; } };
   const SET_KEY = "TaobaoFlashPure_settings", POOL_KEY = "TaobaoFlashPure_kk_pool", FILT_KEY = "TaobaoFlashPure_filter_cache";
   let _cfg = null;
 
