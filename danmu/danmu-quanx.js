@@ -77,7 +77,7 @@ localB = tagSource(localB, "哔哩哔哩"); localT = tagSource(localT, "腾讯�
     if (origin.indexOf('srcName = "人人视频"') < 0) { log("人人视频弹幕路由注入失败"); $done({}); return; }
     // 在统一搜索输出口标注平台：同时覆盖实时搜索与 Redis 缓存命中。
     var emitAnchor = "function emitSearch(animes, sourceName, light) {";
-    var emitInject = emitAnchor + "\\nvar sourceLabels = {bilibili:\\"哔哩哔哩\\",tencent:\\"腾讯视频\\",youku:\\"优酷\\",iqiyi:\\"爱奇艺\\",mango:\\"芒果TV\\",renren:\\"人人视频\\"}; animes = (animes || []).map(function(item){ if(!item || !item.__local) return item; var label=sourceLabels[String(item.source || \\"\\").toLowerCase()]; if(!label) return item; var copy={}; for(var key in item) copy[key]=item[key]; copy.animeTitle=String(copy.animeTitle || \\"\\").replace(/【弹幕源：[^】]*】/g, \\"\\").trim()+\\"【弹幕源：\\"+label+\\"】\\"; return copy; });";
+    var emitInject = emitAnchor + String.fromCharCode(10) + 'var sourceLabels = {bilibili:"哔哩哔哩",tencent:"腾讯视频",youku:"优酷",iqiyi:"爱奇艺",mango:"芒果TV",renren:"人人视频"}; animes = (animes || []).map(function(item){ if(!item || !item.__local) return item; var label=sourceLabels[String(item.source || "").toLowerCase()]; if(!label) return item; var copy={}; for(var key in item) copy[key]=item[key]; copy.animeTitle=String(copy.animeTitle || "").replace(/【弹幕源：[^】]*】/g, "").trim()+"【弹幕源："+label+"】"; return copy; });';
     if (origin.indexOf(emitAnchor) < 0) { log("搜索结果出口不匹配，停止注入"); $done({}); return; }
     origin = origin.replace(emitAnchor, emitInject);
     log("适配层、人人视频模块与上游脚本加载完成，开始处理请求");
