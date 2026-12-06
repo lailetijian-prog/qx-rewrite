@@ -53,7 +53,7 @@
     // 将人人视频模块注入上游 main() 的局部作用域，使其可复用 ID 映射、持久化注册表和 Marker 配置。
     var sourceAnchor = "function doSearch(keyword, light) {";
     if (origin.indexOf(sourceAnchor) < 0) { log("找不到上游搜索函数，停止注入"); $done({}); return; }
-    origin = origin.replace(sourceAnchor, String(renrenResponse.body || "") + "\\n" + sourceAnchor);
+    origin = origin.replace(sourceAnchor, String(renrenResponse.body || "") + "\n" + sourceAnchor);
 
     // 注入人人视频源：加入搜索结果，并把 rr: 本地弹幕 ID 路由到人人视频弹幕接口。
     var searchOld = 'Promise.all([biliSearch(keyword), tencentSearch(keyword), youkuSearch(keyword), iqiyiSearch(keyword), mangoSearch(keyword), mergeOn ? fetchServerSearch() : Promise.resolve(null)]).then(function (six) {\nvar localB = six[0], localT = six[1], localY = six[2], localQ = six[3], localM = six[4], remote = six[5];';
@@ -74,7 +74,7 @@
     );
     if (origin.indexOf('srcName = "人人视频"') < 0) { log("人人视频弹幕路由注入失败"); $done({}); return; }
     log("适配层、人人视频模块与上游脚本加载完成，开始处理请求");
-    eval(String(adapterResponse.body || "") + "\n" + String(renrenResponse.body || "") + "\n" + origin);
+    eval(String(adapterResponse.body || "") + "\n" + origin);
   } catch (error) {
     log("执行异常: " + (error && error.message ? error.message : error));
     $done({});
