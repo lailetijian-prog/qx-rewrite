@@ -73,7 +73,7 @@ function rrSearch(keyword) {
   var params={keywords:keyword,order:"match",search_after:"",size:12};
   var query=Object.keys(params).map(function(k){return k+"="+encodeURIComponent(params[k]);}).join("&");
   var url="https://api.cluuid.cn/search/v5/season?"+query;
-  var headers={"aliId":rrUuid(),"ct":"mac_rrsp","cv":"1.2.3","token":"","Accept":"*/*","Accept-Language":"zh-CN,zh-Hans;q=0.9","User-Agent":"人人视频 for Mac/1.0"};
+  var headers={"aliId":rrUuid(),"ct":"mac_rrsp","cv":"1.2.3","token":"","Accept":"*/*","Accept-Language":"zh-CN,zh-Hans;q=0.9","User-Agent":"人人视频 for Mac/1.0 CFNetwork/3860.600.21 Darwin/25.5.0"};
   return rrRequest(url,headers,6000).then(function(r){
     var list=r.data&&r.data.code==="0000"&&Array.isArray(r.data.data)?r.data.data:[];
     return Promise.all(list.slice(0,8).map(function(item){
@@ -108,7 +108,7 @@ function renrenSearch(keyword) {
 function renrenGetComments(episodeId) {
   var real=String(episodeId).split("-").pop();
   var url="https://static-dm.lequkeji.com/v1/produce/danmu/EPISODE/"+encodeURIComponent(real);
-  return rrRequest(url,{"User-Agent":"人人视频 for Mac/1.0","Accept":"*/*"},8000).then(function(r){
+  return rrRequest(url,{"User-Agent":"人人视频 for Mac/1.0 CFNetwork/3860.600.21 Darwin/25.5.0","Accept":"*/*"},8000).then(function(r){
     var list=Array.isArray(r.data)?r.data:(r.data&&Array.isArray(r.data.data)?r.data.data:[]);
     return list.map(function(item){
       var parts=String(item.p||"").split(","), t=parseFloat(parts[0])||0;
