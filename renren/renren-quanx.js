@@ -90,6 +90,20 @@ function rrSearch(keyword) {
     }));
   }).then(function(rows){return rows.filter(Boolean);});
 }
+function renrenGetComments(episodeId) {
+  var real=String(episodeId).split("-").pop();
+  var url="https://static-dm.lequkeji.com/v1/produce/danmu/EPISODE/"+encodeURIComponent(real);
+  return rrRequest(url,{"User-Agent":"人人视频 for Mac/1.0 CFNetwork/3860.600.21 Darwin/25.5.0","Accept":"*/*"},8000).then(function(r){
+    var list=Array.isArray(r.data)?r.data:(r.data&&Array.isArray(r.data.data)?r.data.data:[]);
+    return list.map(function(item){
+      var parts=String(item.p||"").split(","), t=parseFloat(parts[0])||0;
+      var mode=parseInt(parts[1],10)||1, color=parseInt(parts[3],10)||16777215;
+      var text=String(item.d||item.content||"");
+      if(!text)return null;
+      return {p:t.toFixed(2)+","+mode+","+color+",[renren]",m:text,t:t};
+    }).filter(Boolean);
+  });
+}
 
 /* Quantumult X standalone entry */
 var $httpClient = {
