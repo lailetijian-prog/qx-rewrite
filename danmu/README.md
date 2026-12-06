@@ -1,30 +1,23 @@
 # 弹幕本地优先 · Quantumult X 适配版
 
-## 安装
+## 导入
 
-远程重写：
+远程重写配置：
 `https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/danmu/danmu-quanx.conf`
 
-开启 Quantumult X 重写和 MitM，MitM 主机名为 `api.dandanplay.net`。播放器弹幕服务地址填写 `https://api.dandanplay.net`。
+播放器弹幕服务地址保持：
+`https://api.dandanplay.net`
 
-## 五源直连
+开启 Quantumult X 的重写与 MitM，并信任 MitM 证书。配置默认启用爱奇艺、优酷、腾讯视频、芒果TV、哔哩哔哩五个源，全部使用手机直连。未命中或本地请求失败时，放行原弹幕服务。
 
-在配置的 `[filter_remote]` 中添加：
+## 移植说明
 
-```
-https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/danmu/sources-direct.list, tag=弹幕五源直连, force-policy=direct, update-interval=172800, enabled=true
-```
+- 以 `buyikun/myown/Plugin/Loon/Danmu/danmu.js` 为业务逻辑基准，不再运行时下载、拼接、eval 多个脚本。
+- GET 搜索/弹幕/番剧详情使用 `script-request-header`；POST 文件匹配使用 `script-request-body`，确保读取到匹配请求正文。
+- 将 Loon 的 `$httpClient`、`$persistentStore`、`$done({response:...})` 转换为 Quantumult X 的 `$task.fetch`、`$prefs` 和直接响应格式。
+- B站 protobuf 需要二进制数据；适配层读取 QX `$task.fetch` 的 `bodyBytes` 并转换为 Uint8Array，不再像旧版那样直接拒绝 arraybuffer。
+- 五源模式和服务地址通过脚本 URL 的 `#` 参数传递；当前默认五源直连、合并服务器搜索结果、弹幕上限 8000 条。
 
-将该规则放在可能把这些域名导向代理的规则之前。
+## 诊断
 
-## 当前适配范围
-
-- 爱奇艺、优酷、腾讯视频、芒果TV：文本/JSON 网络接口由 QX 适配层处理。
-- B站：默认关闭。其弹幕 protobuf 接口需要二进制 `arraybuffer` 响应，而 Quantumult X 官方 `$task.fetch()` 只支持文本响应；当前版本会明确报错并让上游逻辑回退，不会把损坏的文本当作二进制解析。
-- 代理策略：原版 Loon 的 `node/policy` 参数已转换为 QX 的 `opts.policy`；`DIRECT` 映射为 `direct`。
-
-## 参数
-
-可在 `danmu/adapter.js` 顶部修改默认值。也可通过 QX 持久化键 `danmu_qx_config` 保存 JSON 配置。
-
-日志关键字：`[本地弹幕]`。
+日志关键字：`[本地弹幕]`、`[iqiyi]`、`[bilibili]`、`[youku]`、`[tencent]`、`[mango]`。
