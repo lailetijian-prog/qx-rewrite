@@ -64,7 +64,7 @@ function jdpure() {
   if (/^https?:\/\/ccc-x\.jd\.com\/dsp\//.test(url)) return $done({ body: '{"state":"1"}' });
   if (/(?:mars|uranus|saturn)\.jd\.com\/log\/|perf(?:-lite)?\.m\.jd\.com\/app_monitor\/|ex\.m\.jd\.com\/exception_monitor\/|cactus\.jd\.com\/behavior_report|h5speed\.m\.jd\.com\/|cltm\.jd\.com\/event\/|anti-sdk-report\.m\.jd\.com\/|dsap\.jd\.com\/api\/v\d+\/websdk\/report|mllog\.jd\.com\/|policy\.jd\.com\/m\/log\/|sgm-w\.jd\.com\/h5|talos-transfer\.jd\.com\/upload/.test(url)) return $done({ body: '{"code":0,"c":"0","errCode":"0"}' });
   if (fid === "cfc_traces") return $done({ body: '{"result":"请求成功","resultCode":"1"}' });
-  if (/^(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\\w*|bottomNavigationCorner\\w*)$/.test(fid)) return $done({ body: '{"code":"0","subCode":"0","isShow":"0","msg":"success","result":{},"success":true}' });
+  if (/^(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*)$/.test(fid)) return $done({ body: '{"code":"0","subCode":"0","isShow":"0","msg":"success","result":{},"success":true}' });
   if (fid === "cornerCarousel") return $done({ body: '{"code":"0","bizCode":"0","message":"success","data":{"cornerInfoList":[]}}' });
   if (fid === "getBubbleInfo") return $done({ body: '{"code":"0","result":[]}' });
   if (fid === "searchBoxWord") return $done({ body: '{"code":"0","data":[],"list":[]}' });
