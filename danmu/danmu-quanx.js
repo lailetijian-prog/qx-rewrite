@@ -57,7 +57,7 @@
 
     // 注入人人视频源：加入搜索结果，并把 rr: 本地弹幕 ID 路由到人人视频弹幕接口。
     var searchOld = 'Promise.all([biliSearch(keyword), tencentSearch(keyword), youkuSearch(keyword), iqiyiSearch(keyword), mangoSearch(keyword), mergeOn ? fetchServerSearch() : Promise.resolve(null)]).then(function (six) {\nvar localB = six[0], localT = six[1], localY = six[2], localQ = six[3], localM = six[4], remote = six[5];';
-    var searchNew = 'Promise.all([biliSearch(keyword), tencentSearch(keyword), youkuSearch(keyword), iqiyiSearch(keyword), mangoSearch(keyword), renrenSearch(keyword), mergeOn ? fetchServerSearch() : Promise.resolve(null)]).then(function (six) {\\nvar localB = six[0], localT = six[1], localY = six[2], localQ = six[3], localM = six[4], localR = six[5], remote = six[6];';
+    var searchNew = 'Promise.all([biliSearch(keyword), tencentSearch(keyword), youkuSearch(keyword), iqiyiSearch(keyword), mangoSearch(keyword), renrenSearch(keyword), mergeOn ? fetchServerSearch() : Promise.resolve(null)]).then(function (six) {\nvar localB = six[0], localT = six[1], localY = six[2], localQ = six[3], localM = six[4], localR = six[5], remote = six[6];';
     if (origin.indexOf(searchOld) < 0) { log("上游搜索入口不匹配，停止注入"); $done({}); return; }
     origin = origin.replace(searchOld, searchNew);
     origin = origin.replace(
