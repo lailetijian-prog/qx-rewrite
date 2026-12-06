@@ -56,10 +56,18 @@ function jdpure() {
   // 3. H5 活动页（秒送「购物」页 / 新品页）
   if (/\/mall\/active\/(?:3qiRpDyYgnnYFbuzuTatBgbKdtFr|3ejBfFZtaQMQ4RYpBxHekmm9vyrs)\//.test(url)) return h5Page();
 
+  // 京东部分 client.action 将 functionId 放在 POST body，而不是 URL query。
   const m = url.match(/[?&]functionId=([^&#]+)/);
   let fid = m ? m[1] : "";
-  try { fid = decodeURIComponent(fid); } catch (_) {}
-  try { console.log("[JDPure-QX] functionId=" + fid + " body=" + body.length); } catch (_) {}
+  if (!fid) {
+    const reqBody = ($request && typeof $request.body === "string") ? $request.body : "";
+    let fm = reqBody.match(/(?:^|&)functionId=([^&]+)/);
+    if (fm) { try { fid = decodeURIComponent(fm[1].replace(/\+/g, " ")); } catch (_) { fid = fm[1]; } }
+    if (!fid && reqBody) {
+      try { const rb = JSON.parse(reqBody); fid = rb.functionId || (rb.params && rb.params.functionId) || ""; } catch (_) {}
+    }
+  }
+  try { console.log("[JDPure-QX] functionId=" + fid + " body=" + body.length + " source=" + (m ? "url" : (fid ? "request-body" : "none"))); } catch (_) {}
 
   // Ported local responses for non-essential ad/tracking endpoints.
   if (/^https?:\/\/sh\.jd\.com\/j\//.test(url)) return $done({ body: '{"code":"0","state":"1"}' });
