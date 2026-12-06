@@ -1,22 +1,43 @@
+// Quantumult X adapter: bridge Surge persistent storage calls to QX preferences.
+const $persistentStore = {
+  read: function (key) { try { return $prefs.valueForKey(key); } catch (_) { return null; } },
+  write: function (value, key) { try { return $prefs.setValueForKey(String(value), key); } catch (_) { return false; } }
+};
 // TaobaoFlashPure.v7.js — 淘宝闪购 / 饿了么 (12.1+) 去广告与界面精简 v7 (Hey-sayiwanna)
 // v7：「全部去除」首页顶部按钮时，v6 把按钮区换成的 63 号模板其实是「登录后查看更多商户」未登录占位卡（真机截图里那块模糊卡片），
 //     改用首页里本来就不显示内容的空磁贴模板（sync_magnetic_template 用的 32 号）；消息中心 / 平台消息去掉「红包助手」
 // 统一在「我的 → 更多功能 → 去广告设置」管理首页顶部按钮（默认精简 / 自选顺序 / 全部去除）；修复删除金刚区触发 homepagev1.static 静态容灾复活及丢失筛选栏的问题
 function tbpure() {
   const url = (typeof $request !== "undefined" && $request && $request.url) || "";
-  const prefs = (typeof $prefs !== "undefined") ? $prefs : null;
-  const rStore = (k) => { try { return prefs ? prefs.valueForKey(k) : null; } catch (_) { return null; } };
-  const wStore = (v, k) => { try { return prefs ? prefs.setValueForKey(String(v), k) : false; } catch (_) { return false; } };
+  const store = typeof $persistentStore !== "undefined" ? $persistentStore : null;
+  const rStore = (k) => { try { return store ? store.read(k) : null; } catch (_) { return null; } };
+  const wStore = (v, k) => { try { if (store) store.write(v, k); } catch (_) {} };
   const SET_KEY = "TaobaoFlashPure_settings", POOL_KEY = "TaobaoFlashPure_kk_pool", FILT_KEY = "TaobaoFlashPure_filter_cache";
   let _cfg = null;
 
-  if (typeof $response === "undefined") return $done({});
+  if (typeof $response === "undefined") {
+    return url.includes("/tbpure/") ? settingsPage() : $done({});
+  }
 
   let raw = $response && $response.body;
   if (raw && typeof raw !== "string") {
     try { raw = new TextDecoder("utf-8").decode(raw); } catch (_) { return $done({}); }
   }
   if (typeof raw !== "string" || raw.length < 10) return $done({});
+
+  // Ported Map Local responses: preserve expected envelopes while emptying promotional payloads.
+  const emptyRet = '{"data":{},"ret":["SUCCESS::调用成功"]}';
+  if (/poplayer\\.template\\.alibaba\\.com\\/\\w+\\.json/.test(url)) return $done({ body: "{}" });
+  if (/fuss10\\.elemecdn\\.com\\/.test(url) && /\\.mp4(?:\\?|$)/.test(url)) return $done({ body: "" });
+  if (/\\/gw\\/mtop\\.alsc\\.eleme\\.bootup\\.screen\\.data\\.get\\//.test(url)) return $done({ body: '{"data":{"code":0,"data":{"fields":{"cacheStrategy":1,"items":[],"ext":{},"content":{"compareThresholdValue":0}},"items":[]},"message":"SUCCESS"},"ret":["SUCCESS::调用成功"],"v":"1.0"}' });
+  if (/\\/gw\\/mtop\\.alsc\\.eleme\\.trigger\\.respond(?:\\.v\\d+)?\\//.test(url)) return $done({ body: '{"data":{"code":"500","errorName":"TRIGGER_DECISION_EMPTY","isSuccess":false,"msg":"触点供给决策空"},"ret":["SUCCESS::调用成功"],"v":"1.0"}' });
+  if (/\\/gw\\/mtop\\.alsc\\.eleme\\.trigger\\.opportunity\\.query\\//.test(url)) return $done({ body: '{"data":{"code":"200","data":{"events":{},"features":[],"opportunities":[]},"errorName":"SUCCESS","isSuccess":true,"msg":"请求成功"},"ret":["SUCCESS::调用成功"],"v":"1.0"}' });
+  if (/\\/gw\\/mtop\\.alsc\\.card\\.carddatarecallfacade\\//.test(url) && /app_popup/.test(url)) return $done({ body: '{"data":{"data":{},"resulFlag":true,"resultMsg":"SUCCESS"},"ret":["SUCCESS::调用成功"],"v":"1.0"}' });
+  if (/\\/gw\\/mtop\\.alsc\\.eleme\\.secondfloor\\//.test(url)) return $done({ body: '{"data":{"data":{},"structure":{"root":[]}},"ret":["SUCCESS::调用成功"],"v":"1.0"}' });
+  if (/\\/gw\\/mtop\\.alsc\\.eleme\\.bottomtab\\//.test(url)) return $done({ body: '{"data":{"fields":{},"userTracks":{}},"ret":["SUCCESS::调用成功"],"v":"1.0"}' });
+  if (/\\/gw\\/mtop\\.alsc\\.eleme\\.cart\\.feeds\\//.test(url)) return $done({ body: '{"data":{"data":{},"structure":{"root":[]}},"ret":["SUCCESS::调用成功"],"v":"1.0"}' });
+  if (/\\/gw\\/mtop\\.(?:o2o\\.ad(?:\\.(?:exposure|click)\\.get)?|life\\.ad\\.click\\.get|alsc\\.kbtcdp\\.ele\\.(?:feedback|batchfeedback)|alsc\\.notify\\.marketbanneruserfeedback|alsc\\.playgame\\.widget\\.token\\.query|alsc\\.eleme\\.miniapp\\.popup|eleme\\.bulletin|taobao\\.upp\\.service\\.gateway)\\//.test(url)) return $done({ body: emptyRet });
+  if (/\\/gw\\/mtop\\.(?:o2o\\.ad\\.gateway\\.get|alibaba\\.advertisementservice\\.getadv|etao\\.noah\\.query|fliggy\\.crm\\.screen\\.(?:allresource|predict)|alimama\\.etao\\.config\\.query|film\\.mtopadvertiseapi\\.queryadvertise|taobao\\.wireless\\.home\\.splash|taobao\\.cloudvideo\\.video\\.query)/.test(url)) return $done({ body: emptyRet });
 
   const del = (o, keys) => {
     let hit = false;
@@ -40,7 +61,7 @@ function tbpure() {
 
   function getCfg() {
     if (_cfg) return _cfg;
-    const c = { kk_mode: "none", kk_list: [] };
+    const c = { kk_mode: "default", kk_list: [] };
     try {
       const rawS = rStore(SET_KEY);
       if (rawS) {
