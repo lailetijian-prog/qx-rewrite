@@ -2,20 +2,12 @@
 
 ## 弹幕本地优先（danmu）
 
-拦截 `api.dandanplay.net`，优先用手机网络从爱奇艺、优酷、腾讯、芒果、B站取弹幕。
+按 Loon 原插件的业务逻辑移植到 Quantumult X：播放器继续填写 `https://api.dandanplay.net`，由手机本地直连爱奇艺、优酷、腾讯视频、芒果TV、B站五个源获取弹幕。
 
-### 重写
+### 一键导入配置
 
-```
-https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/danmu/danmu-quanx.conf
-```
+`https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/danmu/danmu-quanx.conf`
 
-### 五源直连分流（推荐一起加）
+开启 QX 重写和 MitM，并信任证书。配置已包含搜索/弹幕/匹配请求的分开拦截规则；不需要再额外导入五源直连分流。
 
-```
-https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/danmu/sources-direct.list, tag=弹幕五源直连, force-policy=direct, update-interval=172800, enabled=true
-```
-
-把上面整行加到配置的 `[filter_remote]`，并保证排在会把这些域名指向代理的规则之前。
-
-说明见 [danmu/README.md](danmu/README.md)
+详细说明见 [danmu/README.md](danmu/README.md)。
