@@ -1,11 +1,29 @@
-# 人人视频弹幕源（Quantumult X）
+# 人人视频弹幕源（Quantumult X 独立版）
 
-此目录是现有 Dandanplay 兼容弹幕插件的人人视频适配模块。
+本目录提供独立于五源版本的人人视频弹幕适配。
 
-- 搜索：人人视频 Mac 端 `/search/v5/season`
-- 分集：人人视频 TV 端 `/qwtv/drama/details`（MD5 参数签名）
-- 弹幕：人人视频静态弹幕接口 `/v1/produce/danmu/EPISODE/{episodeId}`
-- 返回结构：沿用现有插件的 Dandanplay 搜索、bangumi、comment 数据结构。
-- 不需要单独部署服务器；与现有 `danmu/danmu-quanx.conf` 共用入口和 MITM 配置。
+## 导入
 
-注意：这是基于公开源码接口协议的适配实现。接口可用性、签名策略及服务端访问限制可能变化；必须在 Quantumult X 真机日志中验证搜索、分集、弹幕三个阶段后才能视为稳定可用。
+- 配置：`renren-quanx.conf`
+- 主脚本：`renren-quanx.js`
+- 播放器的弹幕 API 地址仍填写：`https://api.dandanplay.net`
+
+## 工作流程
+
+- 搜索：人人视频 Mac 端搜索接口
+- 分集：人人视频 TV 端详情接口（MD5 参数签名）
+- 弹幕：人人视频静态弹幕接口
+- 返回：转换为 Dandanplay API 的搜索、详情、弹幕和自动匹配结构
+
+## Quantumult X
+
+1. 导入本目录的 `renren-quanx.conf`。
+2. 启用重写、MitM，并安装/信任 Quantumult X 证书。
+3. 停用旧版重复的人人视频规则；五源配置可以保留，但不要让两套配置同时拦截同一请求。
+4. 在 SenPlayer 等播放器中继续使用 `https://api.dandanplay.net`。
+
+## 日志
+
+脚本日志前缀为 `[人人视频]`。应依次看到搜索命中、详情分集、弹幕返回等记录。
+
+**验证状态：** 已完成 QX 入口和数据结构静态检查；人人视频接口可能调整，尚未通过用户设备完成搜索、分集、弹幕三阶段实测。若接口签名或返回结构变化，需要根据 QX 日志继续修正。
