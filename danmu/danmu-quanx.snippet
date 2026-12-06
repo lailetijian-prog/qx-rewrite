@@ -4,8 +4,8 @@
 #!homepage = https://github.com/lailetijian-prog/qx-rewrite
 
 [rewrite_local]
-^https?:\\/\\/.+?\\/api\\/v2\\/(search\\/(episodes|anime)|comment\\/.+|bangumi\\/.+) url script-request-header https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/danmu/danmu-quanx.js#Enable=true&ApiBase=https%3A%2F%2Fapi.dandanplay.net&Marker=true&MergeServer=true&IqiyiMode=%E7%9B%B4%E8%BF%9E&YoukuMode=%E7%9B%B4%E8%BF%9E&TencentMode=%E7%9B%B4%E8%BF%9E&MangoMode=%E7%9B%B4%E8%BF%9E&BiliMode=%E7%9B%B4%E8%BF%9E&DanmuLimit=8000&RedisRest=&RedisToken=
-^https?:\\/\\/.+?\\/api\\/v2\\/match url script-request-body https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/danmu/danmu-quanx.js#Enable=true&ApiBase=https%3A%2F%2Fapi.dandanplay.net&Marker=true&MergeServer=true&IqiyiMode=%E7%9B%B4%E8%BF%9E&YoukuMode=%E7%9B%B4%E8%BF%9E&TencentMode=%E7%9B%B4%E8%BF%9E&MangoMode=%E7%9B%B4%E8%BF%9E&BiliMode=%E7%9B%B4%E8%BF%9E&DanmuLimit=8000&RedisRest=&RedisToken=
+^https?:\/\/.+?\/api\/v2\/(search\/(episodes|anime)|comment\/.+|bangumi\/.+) url script-request-header https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/danmu/danmu-quanx.js#Enable=true&ApiBase=https%3A%2F%2Fapi.dandanplay.net&Marker=true&MergeServer=true&IqiyiMode=%E7%9B%B4%E8%BF%9E&YoukuMode=%E7%9B%B4%E8%BF%9E&TencentMode=%E7%9B%B4%E8%BF%9E&MangoMode=%E7%9B%B4%E8%BF%9E&BiliMode=%E7%9B%B4%E8%BF%9E&DanmuLimit=8000
+^https?:\/\/.+?\/api\/v2\/match url script-request-body https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/danmu/danmu-quanx.js#Enable=true&ApiBase=https%3A%2F%2Fapi.dandanplay.net&Marker=true&MergeServer=true&IqiyiMode=%E7%9B%B4%E8%BF%9E&YoukuMode=%E7%9B%B4%E8%BF%9E&TencentMode=%E7%9B%B4%E8%BF%9E&MangoMode=%E7%9B%B4%E8%BF%9E&BiliMode=%E7%9B%B4%E8%BF%9E&DanmuLimit=8000
 
 [mitm]
 hostname = api.dandanplay.net
