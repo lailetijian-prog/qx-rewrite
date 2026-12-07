@@ -4510,7 +4510,7 @@ set: function (k, v) { try { $persistentStore.write(v == null ? "" : String(v), 
 console.log("[本地弹幕] 构建 1207-3 | 脚本已触发: " + url + " | 虚拟地址=" + virtBase + " 回源=" + (apiBase || "关闭") + " 弹幕上限=" + (danmuLimit >= 1000000 ? "不限" : danmuLimit) + " 云缓存=" + (redisOn ? "开" : "关"));
 if (!enabled || url.indexOf(virtBase)!== 0) {
 if (enabled) console.log("[本地弹幕] 地址未对上，放行");
-passThrough();
+$done({});
 return;
 }
 var rest = url.slice(virtBase.length);
