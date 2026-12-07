@@ -4977,7 +4977,13 @@ if (pf.preferredPlatform && !/bilibili/i.test(pf.preferredPlatform)) { passThrou
 var parsed = extractTitleSeasonEpisode(pf.cleanFileName);
 var title = parsed.title;
 if (!title) { passThrough(); return;}
-Promise.all([biliSearch(title), tencentSearch(title), youkuSearch(title), iqiyiSearch(title), mangoSearch(title)]).then(function (five) {
+Promise.all([
+sourceWithTimeout("Bilibili-match", function () { return biliSearch(title); }, 5000),
+sourceWithTimeout("腾讯-match", function () { return tencentSearch(title); }, 5000),
+sourceWithTimeout("优酷-match", function () { return youkuSearch(title); }, 5000),
+sourceWithTimeout("爱奇艺-match", function () { return iqiyiSearch(title); }, 5000),
+sourceWithTimeout("芒果-match", function () { return mangoSearch(title); }, 5000)
+]).then(function (five) {
 var animes = (five[0] || []).concat(five[1] || []).concat(five[2] || []).concat(five[3] || []).concat(five[4] || []);
 var cleanAnimes = (animes || []).map(function (a) {
 var c = {};
