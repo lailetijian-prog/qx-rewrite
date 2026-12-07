@@ -4803,8 +4803,39 @@ return;
 }
 doSearchLive(keyword, light);
 }
+function sourceWithTimeout(name, task, timeoutMs) {
+return new Promise(function (resolve) {
+var finished = false;
+var timer = setTimeout(function () {
+if (finished) return;
+finished = true;
+console.log("[本地弹幕] " + name + " 搜索超过 " + timeoutMs + "ms，跳过本次结果");
+resolve(null);
+}, timeoutMs);
+Promise.resolve().then(task).then(function (result) {
+if (finished) return;
+finished = true;
+clearTimeout(timer);
+resolve(result || null);
+}, function (e) {
+if (finished) return;
+finished = true;
+clearTimeout(timer);
+console.log("[本地弹幕] " + name + " 搜索失败: " + (e && e.message ? e.message : e));
+resolve(null);
+});
+});
+}
+
 function doSearchLive(keyword, light) {
-Promise.all([biliSearch(keyword), tencentSearch(keyword), youkuSearch(keyword), iqiyiSearch(keyword), mangoSearch(keyword), mergeOn ? fetchServerSearch() : Promise.resolve(null)]).then(function (six) {
+Promise.all([
+sourceWithTimeout("Bilibili", function () { return biliSearch(keyword); }, 5000),
+sourceWithTimeout("腾讯", function () { return tencentSearch(keyword); }, 5000),
+sourceWithTimeout("优酷", function () { return youkuSearch(keyword); }, 5000),
+sourceWithTimeout("爱奇艺", function () { return iqiyiSearch(keyword); }, 5000),
+sourceWithTimeout("芒果", function () { return mangoSearch(keyword); }, 5000),
+mergeOn ? sourceWithTimeout("自建 API", function () { return fetchServerSearch(); }, 5000) : Promise.resolve(null)
+]).then(function (six) {
 var localB = six[0], localT = six[1], localY = six[2], localQ = six[3], localM = six[4], remote = six[5];
 var local = null;
 if (localB || localT || localY || localQ || localM) local = (localB || []).concat(localT || []).concat(localY || []).concat(localQ || []).concat(localM || []);
