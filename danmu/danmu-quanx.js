@@ -4433,10 +4433,13 @@ while (keys.length > 20) { delete reg[keys.shift()];}
 $persistentStore.write(JSON.stringify(reg), ANIMES_KEY);
 }
 
-var RELAY = "https://api.danmaku.weeblify.app/ddp/v1?path=";
+var DANMU_API_BASE = "";
 function fetchRelay(relayPath, timeoutSec) {
 return new Promise(function (resolve, reject) {
-$httpClient.get({ url: RELAY + relayPath, timeout: timeoutSec || 10000, node: "DIRECT", policy: "DIRECT"}, function (err, resp, data) {
+if (!DANMU_API_BASE) { resolve(null); return; }
+var relayPathDecoded = relayPath;
+try { relayPathDecoded = decodeURIComponent(relayPath); } catch (e) {}
+$httpClient.get({ url: DANMU_API_BASE + "/api" + relayPathDecoded, timeout: timeoutSec || 10000, node: "DIRECT", policy: "DIRECT"}, function (err, resp, data) {
 if (err) reject(new Error(String(err)));
 else {
 try { resolve(JSON.parse(data));}
@@ -4491,7 +4494,9 @@ try {
   }
 } catch (e) {}
 function policyFor(mode) { return mode === "\u4ee3\u7406" ? proxyPolicy : "DIRECT"; }
-var base = String(args.ApiBase || "https://api.dandanplay.net").replace(/\/+$/, "");
+var virtBase = String(args.VirtBase || "https://danmu.127.0.0.1.sslip.io").replace(/\/+$/, "");
+var apiBase = String(args.ApiBase || "").trim().replace(/\/+$/, "");
+DANMU_API_BASE = apiBase;
 var url = ($request && $request.url) || "";
 var danmuLimitRaw = parseInt(String(args.DanmuLimit == null ? "" : args.DanmuLimit).trim(), 10);
 var danmuLimit = (isNaN(danmuLimitRaw) || danmuLimitRaw < 0) ? 8000 : (danmuLimitRaw === 0 ? 1000000 : danmuLimitRaw);
@@ -4502,13 +4507,32 @@ var danmuStore = {
 get: function (k) { try { return $persistentStore.read("danmu_store_" + k); } catch (e) { return null; } },
 set: function (k, v) { try { $persistentStore.write(v == null ? "" : String(v), "danmu_store_" + k); } catch (e) {} }
 };
-console.log("[本地弹幕] 构建 1204-24 | 脚本已触发: " + url + " | 配置地址=" + base + " 启用=" + enabled + " 弹幕上限=" + (danmuLimit >= 1000000 ? "不限" : danmuLimit) + " 云缓存=" + (redisOn ? "开" : "关"));
-if (!enabled || url.indexOf(base)!== 0) {
+console.log("[本地弹幕] 构建 1207-3 | 脚本已触发: " + url + " | 虚拟地址=" + virtBase + " 回源=" + (apiBase || "关闭") + " 弹幕上限=" + (danmuLimit >= 1000000 ? "不限" : danmuLimit) + " 云缓存=" + (redisOn ? "开" : "关"));
+if (!enabled || url.indexOf(virtBase)!== 0) {
 if (enabled) console.log("[本地弹幕] 地址未对上，放行");
 passThrough();
 return;
 }
-var rest = url.slice(base.length);
+var rest = url.slice(virtBase.length);
+function passThrough() {
+  if (!apiBase) {
+    console.log("[本地弹幕] 未设置回源地址，返回空结果");
+    $done({status: "HTTP/1.1 200 OK", headers: {"Content-Type": "application/json; charset=utf-8"}, body: JSON.stringify({errorCode: 0, success: true, errorMessage: "", count: 0, comments: [], animes: [], matches: [], isMatched: false})});
+    return;
+  }
+  var method = String(($request && $request.method) || "GET").toUpperCase();
+  var opts = {url: apiBase + rest, timeout: 15000, node: "DIRECT", policy: "DIRECT", headers: ($request && $request.headers) || {}};
+  if (method === "POST" && $request && $request.body) opts.body = $request.body;
+  var callback = function(err, resp, data) {
+    if (err || !resp) {
+      console.log("[本地弹幕] 回源失败: " + String(err || "无响应"));
+      $done({status: "HTTP/1.1 502 Bad Gateway", headers: {"Content-Type": "application/json; charset=utf-8"}, body: JSON.stringify({errorCode: 1, success: false, errorMessage: "回源请求失败"})});
+      return;
+    }
+    $done({status: "HTTP/1.1 " + (resp.statusCode || 200) + " OK", headers: resp.headers || {"Content-Type": "application/json; charset=utf-8"}, body: data || ""});
+  };
+  if (method === "POST") $httpClient.post(opts, callback); else $httpClient.get(opts, callback);
+}
 var bili = biliMode === "\u5173\u95ed" ? null : createBilibiliSource(makeNet(policyFor(biliMode)), { limit: danmuLimit});
 var tencent = tencentMode === "\u5173\u95ed" ? null : createTencentSource(makeNet(policyFor(tencentMode)), { limit: danmuLimit});
 var youku = youkuMode === "\u5173\u95ed" ? null : createYoukuSource(makeNet(policyFor(youkuMode)), { limit: danmuLimit, store: danmuStore });
@@ -4750,7 +4774,8 @@ $persistentStore.write(JSON.stringify(reg), REMOTE_KEY);
 }
 function fetchServerSearch() {
 return new Promise(function (resolve) {
-$httpClient.get({ url: url, timeout: 4000, node: "DIRECT", policy: "DIRECT" }, function (err, resp, data) {
+if (!apiBase) { resolve(null); return; }
+$httpClient.get({ url: apiBase + rest, timeout: 4000, node: "DIRECT", policy: "DIRECT" }, function (err, resp, data) {
 if (err || !data) { resolve(null); return; }
 try {
 var body = JSON.parse(data);
