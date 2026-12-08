@@ -1,5 +1,17 @@
 # Quantumult X 重写规则
 
+## TikTok 信息流广告拦截（实验）
+
+参考 [zackzeng00/Helloworld](https://github.com/zackzeng00/Helloworld) 的 TikTok.sgmodule 与 NOAD.sgmodule，转换为 Quantumult X 独立配置。
+
+### 一键导入
+
+`https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/tiktok/TikTok-FeedAds.conf`
+
+仅拦截明确标记为广告的 API 路径，不包含地区解锁、去水印、开屏广告，也不新增 MITM 主机名。上游 Aweme.js 的 feed/post 规则针对 amemv.com / musical.ly，不匹配美区 TikTok 常见的 tiktokv.com 接口，因此没有直接套用，以免误改普通视频响应。
+
+**验证状态：** 已提交配置，尚未在当前 TikTok 版本的真实请求记录中验证。由于不同地区和版本的广告接口可能变化，不能保证 Sponsored 信息流卡片全部消失；若广告仍出现，需要根据 QX 请求记录补充精准接口规则。
+
 ## 购物 App 去广告（shopping-clean）
 
 从 [Hey-sayiwanna/Surge-Modules](https://github.com/Hey-sayiwanna/Surge-Modules) 转换的 Quantumult X 重写：
@@ -40,7 +52,6 @@
 `https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/jd/JD_remove_ads_v2.conf`
 
 配置会调用同目录下的 `JD_remove_ads_v2.js`。开启 Quantumult X 重写，并在 MitM 中信任证书；域名为 `api.m.jd.com`。如已有 [mitm] 区块，请合并 hostname，不要重复创建区块。
-
 
 ## YouTube 自动简中双语字幕（v47 QX 适配）
 
