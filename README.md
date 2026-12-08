@@ -40,3 +40,27 @@
 `https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/jd/JD_remove_ads_v2.conf`
 
 配置会调用同目录下的 `JD_remove_ads_v2.js`。开启 Quantumult X 重写，并在 MitM 中信任证书；域名为 `api.m.jd.com`。如已有 [mitm] 区块，请合并 hostname，不要重复创建区块。
+
+
+## YouTube 自动简中双语字幕（v47 QX 适配）
+
+从 [Hey-sayiwanna/YouTube-Bilingual-Subtitles-Surge](https://github.com/Hey-sayiwanna/YouTube-Bilingual-Subtitles-Surge) 转换，使用上游 v47 英文 / CJK / 其他语言三套字幕响应脚本，并调用上游脚本内置的 Quantumult X 运行时适配层。
+
+### 一键导入
+
+`https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/youtube-bilingual/YouTube-Bilingual-Subtitles.conf`
+
+默认自动开启原声字幕，显示原文在上、简体中文在下；翻译引擎为 auto（Google 优先，受限后切换 Microsoft）。配置已包含 Player / GetWatch 自动字幕轨道、timedtext 请求和三类字幕响应规则。
+
+### 使用说明
+
+- Quantumult X → 重写 → 引用 → 添加上方配置链接并启用。
+- 在 MitM 中确保包含 `www.youtube.com`、`m.youtube.com`、`tv.youtube.com`、`youtubei.googleapis.com`、`youtubei-att.googleapis.com`，并信任 QX 证书。
+- 屏蔽 YouTube QUIC；完全退出 YouTube 后重新打开。
+- 删除或停用其他 DualSubs / YouTube timedtext 双语字幕重写，避免重复执行。
+
+### 兼容性说明
+
+- 上游 v47 字幕响应 bundle 内置 Quantumult X 适配（识别 `$task`，处理 `bodyBytes`），因此翻译与字幕写回脚本可在 QX 运行时工作。
+- Surge 专属 Maasea 本机模块检测与联动在 QX 配置中关闭，字幕功能按独立模式运行。
+- Player / GetWatch 的 Protobuf 二进制自动开字幕规则依赖 QX 对二进制脚本体的支持；若你的 QX 版本不能正确传递 `bodyBytes`，自动弹出字幕轨可能失效，但手动选择原语言字幕后，timedtext 双语翻译仍可单独测试。
