@@ -69,12 +69,23 @@ function translate(lines) {
 
 (function main() {
   var body = $response.body;
+  console.log("[YTM歌词] 命中 " + (typeof $request !== "undefined" && $request.url || "") + " body长度=" + (body ? body.length : 0));
   var json;
-  try { json = JSON.parse(body); } catch (e) { $done({}); return; }
+  try { json = JSON.parse(body); } catch (e) {
+    console.log("[YTM歌词] 非JSON响应（可能是protobuf），前80字符：" + String(body).slice(0, 80));
+    $done({}); return;
+  }
+  console.log("[YTM歌词] JSON顶层键：" + Object.keys(json).join(","));
 
   var shelves = [];
   findLyricsShelves(json, shelves);
-  if (!shelves.length) { $done({}); return; }
+  if (!shelves.length) {
+    var raw = JSON.stringify(json);
+    var hints = ["timedLyrics", "lyrics", "musicDescriptionShelf", "descriptionShelf"]
+      .filter(function (k) { return raw.indexOf(k) >= 0; });
+    console.log("[YTM歌词] 未找到歌词shelf，响应含关键词：" + (hints.join(",") || "无"));
+    $done({}); return;
+  }
 
   var shelf = shelves[0];
   var fullText = shelf.description.runs.map(function (r) { return r.text || ""; }).join("");
