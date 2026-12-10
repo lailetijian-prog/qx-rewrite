@@ -67,12 +67,104 @@ function translate(lines) {
   });
 }
 
+
+// ---- protobuf 诊断：统计各字段路径下的字符串 ----
+function _readVarint(buf, pos) {
+  var result = 0, shift = 0;
+  while (pos < buf.length) {
+    var b = buf[pos++];
+    result += (b & 0x7f) * Math.pow(2, shift);
+    if (!(b & 0x80)) return [result, pos];
+    shift += 7;
+    if (shift > 56) return null;
+  }
+  return null;
+}
+function _parseFields(buf, start, end) {
+  var fields = [], pos = start;
+  while (pos < end) {
+    var t = _readVarint(buf, pos); if (!t) return null;
+    var tag = t[0]; pos = t[1];
+    var num = Math.floor(tag / 8), wire = tag % 8;
+    if (num <= 0 || num > 100000) return null;
+    if (wire === 0) {
+      var v = _readVarint(buf, pos); if (!v) return null;
+      fields.push({ num: num, wire: wire }); pos = v[1];
+    } else if (wire === 2) {
+      var l = _readVarint(buf, pos); if (!l) return null;
+      var len = l[0]; pos = l[1];
+      if (len < 0 || pos + len > end) return null;
+      fields.push({ num: num, wire: wire, start: pos, end: pos + len });
+      pos += len;
+    } else if (wire === 1) {
+      if (pos + 8 > end) return null;
+      fields.push({ num: num, wire: wire, start: pos, end: pos + 8 }); pos += 8;
+    } else if (wire === 5) {
+      if (pos + 4 > end) return null;
+      fields.push({ num: num, wire: wire, start: pos, end: pos + 4 }); pos += 4;
+    } else return null;
+  }
+  return pos === end ? fields : null;
+}
+function _utf8(buf, s, e) {
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(buf.subarray(s, e)); }
+  catch (err) { return null; }
+}
+function _printable(str) {
+  if (!str || str.length < 2) return false;
+  var ok = 0;
+  for (var i = 0; i < str.length; i++) {
+    var c = str.charCodeAt(i);
+    if (c >= 0x20 && c !== 0x7f) ok++;
+  }
+  return ok / str.length > 0.95;
+}
+function _collect(buf, start, end, path, depth, stats) {
+  if (depth > 14) return;
+  var fields = _parseFields(buf, start, end);
+  if (!fields) return;
+  fields.forEach(function (f) {
+    if (f.wire !== 2) return;
+    var p = path + "." + f.num;
+    var str = _utf8(buf, f.start, f.end);
+    var nested = _parseFields(buf, f.start, f.end);
+    if (str !== null && _printable(str) &&
+        (!nested || str.indexOf(" ") >= 0 || /[\u4e00-\u9fff]/.test(str))) {
+      if (!stats[p]) stats[p] = { count: 0, samples: [] };
+      stats[p].count++;
+      if (stats[p].samples.length < 2 && str.length > 10) {
+        stats[p].samples.push(str.slice(0, 50));
+      }
+    }
+    if (nested) _collect(buf, f.start, f.end, p, depth + 1, stats);
+  });
+}
+function protoDiagnose() {
+  try {
+    var bb = $response.bodyBytes;
+    if (!bb) { console.log("[YTM歌词] 无 bodyBytes"); return; }
+    var buf = new Uint8Array(bb);
+    var stats = {};
+    _collect(buf, 0, buf.length, "", 0, stats);
+    var keys = Object.keys(stats).filter(function (k) { return stats[k].count >= 5; });
+    keys.sort(function (a, b) { return stats[b].count - stats[a].count; });
+    console.log("[YTM歌词] protobuf 字符串字段统计（count>=5）：");
+    keys.slice(0, 25).forEach(function (k) {
+      console.log("[YTM歌词] " + k + " x" + stats[k].count +
+        (stats[k].samples.length ? " 例：" + stats[k].samples.join(" | ") : ""));
+    });
+  } catch (e) {
+    console.log("[YTM歌词] 诊断失败：" + (e && e.message ? e.message : e));
+  }
+}
+
 (function main() {
   var body = $response.body;
   console.log("[YTM歌词] 命中 " + (typeof $request !== "undefined" && $request.url || "") + " body长度=" + (body ? body.length : 0));
   var json;
   try { json = JSON.parse(body); } catch (e) {
-    console.log("[YTM歌词] 非JSON响应（可能是protobuf），前80字符：" + String(body).slice(0, 80));
+    console.log("[YTM歌词] 非JSON响应（protobuf），开始诊断字段结构");
+    protoDiagnose();
     $done({}); return;
   }
   console.log("[YTM歌词] JSON顶层键：" + Object.keys(json).join(","));
