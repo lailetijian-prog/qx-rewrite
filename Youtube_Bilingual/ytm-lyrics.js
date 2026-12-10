@@ -164,13 +164,131 @@ function protoDiagnose() {
   }
 }
 
+
+// ---- protobuf 歌词行替换 ----
+var LYRIC_PATH = ".2.138681066.3.153515154.172660663.1.168777401.5.465160965.4.1.1";
+function _encVarint(n) {
+  var out = [];
+  do {
+    var b = n % 128;
+    n = Math.floor(n / 128);
+    if (n > 0) b += 128;
+    out.push(b);
+  } while (n > 0);
+  return out;
+}
+function _concat(parts) {
+  var total = 0;
+  parts.forEach(function (p) { total += p.length; });
+  var out = new Uint8Array(total), off = 0;
+  parts.forEach(function (p) { out.set(p, off); off += p.length; });
+  return out;
+}
+// 收集目标路径下的字符串节点（记录位置），返回 [{start,end,text}]
+function _findLyricNodes(buf, start, end, path, depth, out) {
+  if (depth > 16) return;
+  var fields = _parseFields(buf, start, end);
+  if (!fields) return;
+  fields.forEach(function (f) {
+    if (f.wire !== 2) return;
+    var p = path + "." + f.num;
+    if (p === LYRIC_PATH) {
+      var str = _utf8(buf, f.start, f.end);
+      if (str !== null) out.push({ start: f.start, end: f.end, text: str });
+      return;
+    }
+    if (LYRIC_PATH.indexOf(p + ".") === 0) {
+      _findLyricNodes(buf, f.start, f.end, p, depth + 1, out);
+    }
+  });
+}
+// 按替换表重建：transform(buf,start,end,path) 返回新 Uint8Array 或 null(未改)
+function _rebuild(buf, start, end, path, depth, replacements) {
+  if (depth > 16) return null;
+  var fields = _parseFields(buf, start, end);
+  if (!fields) return null;
+  var changed = false;
+  var parts = [];
+  // 需要原始字段的完整字节范围：重新解析带偏移
+  var pos = start;
+  fields.forEach(function (f) {
+    var fieldStart = pos;
+    // 跳过 tag
+    var t = _readVarint(buf, pos); pos = t[1];
+    if (f.wire === 0) { var v = _readVarint(buf, pos); pos = v[1]; }
+    else if (f.wire === 2) { var l = _readVarint(buf, pos); pos = l[1] + l[0]; }
+    else if (f.wire === 1) pos += 8;
+    else if (f.wire === 5) pos += 4;
+    var fieldEnd = pos;
+    var p = path + "." + f.num;
+    if (f.wire === 2 && p === LYRIC_PATH && replacements[f.start] != null) {
+      var enc = new TextEncoder().encode(replacements[f.start]);
+      parts.push(new Uint8Array(_encVarint(f.num * 8 + 2)));
+      parts.push(new Uint8Array(_encVarint(enc.length)));
+      parts.push(enc);
+      changed = true;
+    } else if (f.wire === 2 && LYRIC_PATH.indexOf(p + ".") === 0) {
+      var inner = _rebuild(buf, f.start, f.end, p, depth + 1, replacements);
+      if (inner) {
+        parts.push(new Uint8Array(_encVarint(f.num * 8 + 2)));
+        parts.push(new Uint8Array(_encVarint(inner.length)));
+        parts.push(inner);
+        changed = true;
+      } else {
+        parts.push(buf.subarray(fieldStart, fieldEnd));
+      }
+    } else {
+      parts.push(buf.subarray(fieldStart, fieldEnd));
+    }
+  });
+  return changed ? _concat(parts) : null;
+}
+function protoTranslateLyrics() {
+  var bb = $response.bodyBytes;
+  if (!bb) { $done({}); return; }
+  var buf = new Uint8Array(bb);
+  var nodes = [];
+  _findLyricNodes(buf, 0, buf.length, "", 0, nodes);
+  console.log("[YTM歌词 v7] 找到歌词行 " + nodes.length + " 行");
+  if (!nodes.length) { $done({}); return; }
+  var todo = nodes.filter(function (n) { return n.text.trim() && !isChinese(n.text); });
+  if (!todo.length) { $done({}); return; }
+  var lines = todo.map(function (n) { return n.text.trim(); });
+  var batches = [];
+  for (var i = 0; i < lines.length; i += 40) batches.push(lines.slice(i, i + 40));
+  var chain = Promise.resolve([]);
+  batches.forEach(function (batch) {
+    chain = chain.then(function (acc) {
+      return translate(batch).then(function (res) { return acc.concat(res); });
+    });
+  });
+  chain.then(function (translated) {
+    var replacements = {};
+    todo.forEach(function (n, i) {
+      var tr = (translated[i] || "").trim();
+      if (tr && tr !== n.text.trim()) replacements[n.start] = n.text + "\n" + tr;
+    });
+    var out = _rebuild(buf, 0, buf.length, "", 0, replacements);
+    if (out) {
+      console.log("[YTM歌词 v7] 已注入译文 " + Object.keys(replacements).length + " 行");
+      $done({ bodyBytes: out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength) });
+    } else {
+      $done({});
+    }
+  }).catch(function (e) {
+    console.log("[YTM歌词 v7] 翻译失败，放行原文：" + (e && e.message ? e.message : e));
+    $done({});
+  });
+}
+
 (function main() {
   var body = $response.body;
-  console.log("[YTM歌词 v6] 命中 " + (typeof $request !== "undefined" && $request.url || "") + " body长度=" + (body ? body.length : 0));
+  console.log("[YTM歌词 v7] 命中 " + (typeof $request !== "undefined" && $request.url || "") + " body长度=" + (body ? body.length : 0));
   var json;
   try { json = JSON.parse(body); } catch (e) {
-    console.log("[YTM歌词] 非JSON响应（protobuf），开始诊断字段结构");
-    protoDiagnose();
+    var reqUrl = (typeof $request !== "undefined" && $request.url) || "";
+    if (reqUrl.indexOf("/get_panel") >= 0) { protoTranslateLyrics(); return; }
+    $done({}); return;
     $done({}); return;
   }
   console.log("[YTM歌词] JSON顶层键：" + Object.keys(json).join(","));
