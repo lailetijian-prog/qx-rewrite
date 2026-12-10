@@ -146,10 +146,16 @@ function protoDiagnose() {
     var buf = new Uint8Array(bb);
     var stats = {};
     _collect(buf, 0, buf.length, "", 0, stats);
-    var keys = Object.keys(stats).filter(function (k) { return stats[k].count >= 5; });
+    var top = _parseFields(buf, 0, buf.length) || [];
+    console.log("[YTM歌词] 顶层字段：" + top.map(function (f) {
+      return f.num + "(w" + f.wire + (f.end ? "," + (f.end - f.start) + "B" : "") + ")";
+    }).join(" "));
+    var keys = Object.keys(stats).filter(function (k) {
+      return stats[k].count >= 3 || stats[k].samples.some(function (x) { return x.indexOf(" ") >= 0; });
+    });
     keys.sort(function (a, b) { return stats[b].count - stats[a].count; });
     console.log("[YTM歌词] protobuf 字符串字段统计（count>=5）：");
-    keys.slice(0, 25).forEach(function (k) {
+    keys.slice(0, 40).forEach(function (k) {
       console.log("[YTM歌词] " + k + " x" + stats[k].count +
         (stats[k].samples.length ? " 例：" + stats[k].samples.join(" | ") : ""));
     });
