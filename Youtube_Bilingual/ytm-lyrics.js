@@ -86,7 +86,7 @@ function _parseFields(buf, start, end) {
     var t = _readVarint(buf, pos); if (!t) return null;
     var tag = t[0]; pos = t[1];
     var num = Math.floor(tag / 8), wire = tag % 8;
-    if (num <= 0 || num > 100000) return null;
+    if (num <= 0 || num > 536870911) return null;
     if (wire === 0) {
       var v = _readVarint(buf, pos); if (!v) return null;
       fields.push({ num: num, wire: wire }); pos = v[1];
@@ -166,7 +166,7 @@ function protoDiagnose() {
 
 (function main() {
   var body = $response.body;
-  console.log("[YTM歌词] 命中 " + (typeof $request !== "undefined" && $request.url || "") + " body长度=" + (body ? body.length : 0));
+  console.log("[YTM歌词 v6] 命中 " + (typeof $request !== "undefined" && $request.url || "") + " body长度=" + (body ? body.length : 0));
   var json;
   try { json = JSON.parse(body); } catch (e) {
     console.log("[YTM歌词] 非JSON响应（protobuf），开始诊断字段结构");
