@@ -42,20 +42,20 @@ function translate(lines) {
 
 (function main() {
   var url = (typeof $request !== "undefined" && $request.url) || "";
-  console.log("[Spotify歌词 v4] 命中 " + url);
+  console.log("[Spotify歌词 v5] 命中 " + url);
   if (url.indexOf("color-lyrics") < 0 && url.indexOf("lyrics") < 0) { $done({}); return; }
   var json;
   try { json = JSON.parse($response.body); } catch (e) {
-    console.log("[Spotify歌词 v4] 非JSON响应，放行");
+    console.log("[Spotify歌词 v5] 非JSON响应，放行");
     $done({}); return;
   }
   var lyrics = json.lyrics || (json.data && json.data.lyrics) || null;
   var lines = lyrics && Array.isArray(lyrics.lines) ? lyrics.lines : null;
   if (!lines) {
-    console.log("[Spotify歌词 v4] 未找到歌词行，顶层键：" + Object.keys(json).join(","));
+    console.log("[Spotify歌词 v5] 未找到歌词行，顶层键：" + Object.keys(json).join(","));
     $done({}); return;
   }
-  console.log("[Spotify歌词 v4] 歌词 " + lines.length + " 行，syncType=" + (lyrics.syncType || "?"));
+  console.log("[Spotify歌词 v5] 歌词 " + lines.length + " 行，syncType=" + (lyrics.syncType || "?"));
   var todo = lines.filter(function (l) {
     var t = (l.words || "").trim();
     return t && t !== "♪" && !isChinese(t);
@@ -75,10 +75,10 @@ function translate(lines) {
       var tr = (translated[i] || "").trim();
       if (tr && tr !== l.words.trim()) l.words = l.words + "\n" + tr;
     });
-    console.log("[Spotify歌词 v4] 已注入译文 " + todo.length + " 行");
+    console.log("[Spotify歌词 v5] 已注入译文 " + todo.length + " 行");
     $done({ body: JSON.stringify(json) });
   }).catch(function (e) {
-    console.log("[Spotify歌词 v4] 翻译失败，放行原文：" + (e && e.message ? e.message : e));
+    console.log("[Spotify歌词 v5] 翻译失败，放行原文：" + (e && e.message ? e.message : e));
     $done({});
   });
 })();
