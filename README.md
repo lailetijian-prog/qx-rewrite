@@ -19,7 +19,7 @@
 | App | 版本来源 | 一键导入 |
 | --- | --- | --- |
 | 淘宝闪购 / 饿了么（旧版） | TaobaoFlashPure v7 | `https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/shopping-clean/TaobaoFlashPure.conf` |
-| 淘宝闪购 / 饿了么（v20 QX 适配版） | TaobaoFlashPure v20 | `https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/shopping-clean/TaobaoFlashPure-v20-QX.conf` |
+| 淘宝闪购 / 饿了么（v20 QX 远程重写片段） | TaobaoFlashPure v20 | `https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/shopping-clean/TaobaoFlashPure-v20-QX.conf` |
 | 拼多多 | PDDPure v2 | `https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/shopping-clean/PDDPure.conf` |
 | 京东 / 京东外卖 | JDPure v17/v18 | `https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/shopping-clean/JDPure.conf` |
 
@@ -29,7 +29,7 @@
 - 拼多多默认：底栏「首页 · 聊天 · 个人中心」，隐藏金刚区 / 大促横幅 / 百亿补贴，精简个人中心与信息流广告。
 - 京东默认：保留顶栏「特价」，去掉「新品」与「我的」钱包营销楼层；首次建议卸载重装京东以清消息栏抽屉。
 - 淘宝闪购旧版：基于 TaobaoFlashPure v7。
-- 淘宝闪购 v20 QX 适配版：开屏 / 弹窗 / 二楼等本地应答 + 首页、个人中心、消息、订单详情等接口净化；核心脚本从上游仓库加载。该配置尚未完成真实 App 全流程验证，首次使用请检查首页、搜索、下单和支付。
+- 淘宝闪购 v20 QX 适配版：这是**远程重写片段**，不是完整 `.conf` 配置；在「重写 → 引用 → 规则资源」中添加 Raw 链接即可。片段自带 `hostname`，不需要把 `[rewrite_local]` / `[mitm]` 区块复制进主配置。包含开屏 / 弹窗 / 二楼等本地应答，以及首页、个人中心、消息、订单详情等接口净化；核心脚本从上游仓库加载。设置入口在淘宝闪购「我的 → 更多功能/全部功能 → 去广告设置」。尚未完成真实 App 全流程验证，首次使用请测试设置页打开、开关保存、首页、搜索、下单和支付。
 
 ## 弹幕本地优先（danmu）
 
