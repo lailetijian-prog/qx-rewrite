@@ -1,5 +1,13 @@
 # Quantumult X 重写规则
 
+## 美团会员成长值接口日志（调试）
+
+### 一键导入
+
+`https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/meituan/Meituan-Member-Log.conf`
+
+用于抓取美团 App 会员成长中心签到时触发的请求，当前仅记录请求方法、域名和路径；不记录查询参数、请求头、Cookie、Token 或响应内容。该配置是**接口排查日志工具，不是自动签到脚本**。开启 QX 重写和 MitM，并信任 QX 证书；进入美团会员成长中心，手动点击一次「每日签到」，再查看 QX 脚本日志。日志用于识别实际签到接口，确认后再开发自动签到。
+
 ## TikTok 信息流广告拦截（实验）
 
 参考 [zackzeng00/Helloworld](https://github.com/zackzeng00/Helloworld) 的 TikTok.sgmodule 与 NOAD.sgmodule，转换为 Quantumult X 独立配置。
