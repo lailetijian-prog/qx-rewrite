@@ -6,12 +6,13 @@
   var ptPin = (cookie.match(/pt_pin=([^;]+)/) || [])[1];
   if (ptKey && ptPin) {
     var value = "pt_key=" + ptKey + ";pt_pin=" + ptPin + ";";
-    if ($prefs.valueForKey("CookieJD") !== value) {
+    var changed = $prefs.valueForKey("CookieJD") !== value;
+    if (changed) {
       $prefs.setValueForKey(value, "CookieJD");
       $prefs.setValueForKey(value, "jd_cookie");
       $notify("京东 Cookie", "抓取成功", "pt_pin=" + decodeURIComponent(ptPin));
-      console.log("[京东Cookie] " + value);
     }
+    console.log("[京东Cookie] " + value);
   }
   $done({});
 })();
