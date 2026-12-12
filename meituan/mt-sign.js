@@ -2,7 +2,7 @@
 // 前置：先导入 mt-sign.conf 抓取重写，打开美团会员页抓任务模板，
 //       再手动签到一次抓 reportUserEvent 上报模板。
 // 之后本脚本每日重放上报，完成连续循环签到。
-var TAG = "[美团签到 v2]";
+var TAG = "[美团签到 v3]";
 var BASE = "https://cube.meituan.com/topcube/api/toc/taskCenter/";
 var startAt = Date.now();
 var lines = [];
@@ -129,8 +129,8 @@ function prizeOf(task, reached) {
     var st = taskState(task);
     log(name + " 📋 " + st.title + " 进度 " + st.reached + "/" + st.all + " canReport=" + st.canReport);
     if (st.canReport !== 1) {
-      log(name + " ✅ 今日已签到，连续 " + st.reached + "/" + st.all);
-      return name + " 今日已签到 " + st.reached + "/" + st.all;
+      log(name + " ✅ 重复签到，连续 " + st.reached + "/" + st.all);
+      return name + " 重复签到 " + st.reached + "/" + st.all;
     }
     if (!reportBody) return name + " ⚠️ 需要手动签到一次抓上报模板";
     var bodyObj = parseJSON(reportBody, null);
