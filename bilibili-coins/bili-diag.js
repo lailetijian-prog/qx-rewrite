@@ -1,7 +1,7 @@
-// bilibili 硬币诊断日志 v2（只记录状态，不输出 Cookie 内容）
+// bilibili 硬币诊断日志 v3（只记录状态，不输出 Cookie 内容）
 const KEY = "cookie_bilibili";
-function log(s) { console.log("[bili-diag v2] " + s); }
-function notify(s, b) { if (typeof $notify !== "undefined") $notify("🔍B站诊断 v2", s, b); log(s + " " + b); }
+function log(s) { console.log("[bili-diag v3] " + s); }
+function notify(s, b) { if (typeof $notify !== "undefined") $notify("🔍B站诊断 v3", s, b); log(s + " " + b); }
 
 if (typeof $request !== "undefined") {
   const h = $request.headers || {};
@@ -22,7 +22,7 @@ if (typeof $request !== "undefined") {
   if (!cookie) { notify("❌没有存到Cookie", "先 Safari 登录B站刷新页面抓取"); $done(); }
   else {
     log("任务模式, 已存Cookie长度=" + cookie.length);
-    const headers = { "Cookie": cookie, "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1", "Referer": "https://www.bilibili.com/" };
+    const headers = { "Cookie": cookie, "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1", "Referer": "https://api.live.bilibili.com/xlive/web-ucenter/v1/sign/DoSign" };
     $task.fetch({ url: "https://api.bilibili.com/x/web-interface/nav", method: "GET", headers })
     .then(resp => {
       log("nav HTTP=" + resp.statusCode + " body长度=" + (resp.body || "").length);
@@ -32,15 +32,15 @@ if (typeof $request !== "undefined") {
     })
     .then(resp => {
       log("exp/reward(前) " + (resp.body || "").slice(0, 200));
-      return $task.fetch({ url: "https://www.bilibili.com/", method: "GET", headers });
+      return $task.fetch({ url: "https://api.live.bilibili.com/xlive/web-ucenter/v1/sign/DoSign", method: "GET", headers });
     })
     .then(resp => {
-      log("homepage HTTP=" + resp.statusCode + " body长度=" + (resp.body || "").length);
+      log("live DoSign HTTP=" + resp.statusCode + " body=" + (resp.body || "").slice(0, 200));
       return $task.fetch({ url: "https://api.bilibili.com/x/member/web/exp/reward", method: "GET", headers });
     })
     .then(resp => {
       log("exp/reward(后) " + (resp.body || "").slice(0, 200));
-      notify("诊断完成", "把日志里 [bili-diag v2] 开头的行发我");
+      notify("诊断完成", "把日志里 [bili-diag v3] 开头的行发我");
       $done();
     }, err => { notify("❌网络失败", String(err && err.error || err)); $done(); });
   }
