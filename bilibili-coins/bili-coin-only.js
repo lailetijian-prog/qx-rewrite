@@ -1,8 +1,8 @@
 /*
-B站每日签到硬币版 v1（改自 ClydeTime/MartinsKing BiliBiliDailyBonus V1.5）
-只保留：cookie捕获（APP/扫码）+ 登录状态/硬币查询 + 银瓜子转硬币
+B站每日签到硬币版 v2（改自 ClydeTime/MartinsKing BiliBiliDailyBonus V1.5）
+只保留：cookie捕获（旧版 bilibiliCoins 方式：m/api/www 任意请求）+ 登录状态/硬币查询 + 银瓜子转硬币
 去掉：观看/分享/投币/大会员积分/B币券/充电
-QX：导入 bili-coin-only.conf，先开APP抓cookie，再开每日任务
+QX：导入 bili-coin-only.conf，打开B站App任意页面或Safari登录m.bilibili.com刷新抓cookie，再开每日任务
 */
 
 const format = (ts, fmt = 'yyyy-MM-dd HH:mm:ss') => {
@@ -19,8 +19,8 @@ const string2object = cookie => {
 	let obj = {}
 	let arr = cookie.split("; ")
 	arr.forEach(function (val) {
-		let array = val.split("=")
-		obj[array[0]] = array[1]
+		let i = val.indexOf("=")
+		if (i > 0) obj[val.slice(0, i).trim()] = val.slice(i + 1)
 	})
 	return obj
 }
@@ -38,7 +38,7 @@ const generateSign = body => md5(
 
 const persistentStore = config => {
 	const PStoreConfig = $.getItem($.name + "_daily_bonus", {})
-	const isCookieValid = PStoreConfig.cookie?.bili_jct === config.cookie.bili_jct
+	const isCookieValid = PStoreConfig.cookie?.bili_jct === config.cookie.bili_jct && PStoreConfig.cookie?.SESSDATA === config.cookie.SESSDATA
 	const isSameUser = PStoreConfig.cookie?.DedeUserID === config.cookie.DedeUserID
 	if (PStoreConfig.cookie && !isCookieValid) {
 		!isSameUser && (config = PStoreConfig?.Settings ? {...config, Settings: PStoreConfig.Settings} : config)
@@ -80,19 +80,15 @@ const baseHeaders = {
 		$.log("- 正在获取cookie, 请稍后")
 		await getCookie()
 	} else if ("object" === typeof $request) {
-		let Cookie = $request.headers.cookie || $request.headers.Cookie
-		if (Cookie) {
+		// 旧版 bilibiliCoins 抓取：m/api/www 任意请求头 Cookie，须含 DedeUserID+SESSDATA
+		let Cookie = $request.headers.cookie || $request.headers.Cookie || ""
+		if (/DedeUserID=\d+/.test(Cookie) && /SESSDATA=/.test(Cookie)) {
 			config.cookie = string2object(Cookie)
-			if (config.cookie.DedeUserID) {
-				const url = $request.url
-				config.key = url.match(/.*access_key=(.*?)&/)?.[1]
-				config.cookieStr = `DedeUserID=${config.cookie.DedeUserID}; DedeUserID__ckMd5=${config.cookie.DedeUserID__ckMd5}; SESSDATA=${config.cookie.SESSDATA}; bili_jct=${config.cookie.bili_jct}; sid=${config.cookie.sid}`
-			} else {
-				return $.msg($.name, "- 获取cookie信息异常")
-			}
+			config.cookieStr = Cookie
+			$.setItem("cookie_bilibili", Cookie) // 与旧版共用存储键
 			persistentStore(config)
 		} else {
-			$.msg($.name, "- 未发现有效cookie信息")
+			$.log("- 未发现有效cookie信息，跳过")
 		}
 	} else {
 		await signBiliBili()
@@ -110,7 +106,11 @@ async function getCookie() {
 
 
 async function signBiliBili() {
-	$.log("B站签到硬币版 v1")
+	$.log("B站签到硬币版 v2")
+	if (!config.cookieStr) { // 回退旧版存储键 cookie_bilibili
+		const old = $.getItem("cookie_bilibili", "")
+		if (old && /SESSDATA=/.test(old)) { config.cookieStr = old; config.cookie = string2object(old); baseHeaders.cookie = old; $.log("- 使用旧版cookie_bilibili") }
+	}
 	if (config.cookie && await me()) {
 		const before = Math.floor(config.user.money)
 		await queryStatus()
@@ -119,7 +119,7 @@ async function signBiliBili() {
 		const after = Math.floor(config.user.money)
 		$.msg(`${$.name} [${config.user.uname}]`, after>before?`✅硬币 +${after-before}`:"今日登录已记录", `硬币: ${before} → ${after}\n登录任务: ${config.user.num?"已完成":"未完成"}`)
 	} else {
-		$.msg(`${$.name} 任务失败`, `📅 ${startTime}`, "🤒请更新cookie（开APP抓取）")
+		$.msg(`${$.name} 任务失败`, `📅 ${startTime}`, "🤒请更新cookie（开B站App或登录m.bilibili.com抓取）")
 	}
 }
 
@@ -263,6 +263,7 @@ async function me() {
 			if (body?.code) {
 				$.log("- ❌❌获取用户信息失败(请更新cookie)")
 				$.setItem($.name + "_daily_bonus", (config = config?.Settings && Object.keys(config.Settings).length ? { Settings: config.Settings } : null) && $.toStr(config))//清空cookie但保留boxjs设置
+				$.setItem("cookie_bilibili", "")
 				return false
 			} else {
 				$.log("- 🎉cookie有效任务即将开始🎉")
