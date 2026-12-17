@@ -4,7 +4,7 @@
  * AI Mirror
 
 [rewrite_local]
-^(https:\/\/be\.aimirror\.fun\/(draw|draw\/process|query_is_vip|users\/video_render_count|query_consumable_quota|users\/discount)) url script-response-body https://raw.githubusercontent.com/ios151/Rewrite/main/aimirror.js
+^(https:\/\/be\.aimirror\.fun\/(draw|draw\/process|query_is_vip|users\/video_render_count|query_consumable_quota|users\/discount)) url script-response-body https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/aimirror.js
 
 [mitm]
 hostname = be.aimirror.fun

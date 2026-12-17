@@ -2,10 +2,10 @@
 #!desc=解锁 VIP
 #!icon=https://raw.githubusercontent.com/ios151/-/main/huanyu.png
 #!author=ios151 Rewrite
-#!homepage=https://github.com/ios151/Rewrite
+#!homepage=https://github.com/lailetijian-prog/qx-rewrite/tree/main/rewrite-ios151
 
 [Script]
-http-request ^https?://(?:huanyuxingqiu\.\w+|daoyu\.\w+|\w*hyxq\w*\.\w+)/(?!.*\.(?:png|jpe?g|gif|webp|svg|ico|css|js|woff2?|ttf|eot|mp[34]|zip|rar)(?:\?|$)).* script-path=https://raw.githubusercontent.com/ios151/Rewrite/main/huanyu/dist/loon.js, requires-body=true, binary-body-mode=true, tag=幻宇星球 VIP 解锁
+http-request ^https?://(?:huanyuxingqiu\.\w+|daoyu\.\w+|\w*hyxq\w*\.\w+)/(?!.*\.(?:png|jpe?g|gif|webp|svg|ico|css|js|woff2?|ttf|eot|mp[34]|zip|rar)(?:\?|$)).* script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/huanyu/dist/loon.js, requires-body=true, binary-body-mode=true, tag=幻宇星球 VIP 解锁
 
 [Mitm]
 hostname = huanyuxingqiu.*, daoyu.*, hyxq03.com

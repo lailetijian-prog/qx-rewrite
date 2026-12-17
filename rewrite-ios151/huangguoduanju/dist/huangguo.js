@@ -2,7 +2,7 @@
  * @name 黄果短剧去广告
  * @description 去除黄果短剧 (huangguoai.com) 全站广告
  * @author ios151 Rewrite
- * @homepage https://github.com/ios151/Rewrite
+ * @homepage https://github.com/lailetijian-prog/qx-rewrite/tree/main/rewrite-ios151
  * @date 2026-09-02
  *
  * @supported Surge / Loon / Quantumult X / Stash

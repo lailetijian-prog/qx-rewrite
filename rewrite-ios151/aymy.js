@@ -3,7 +3,7 @@
 解锁会员权益
 [rewrite_local]
 #课程题库
-https://www.aiyamanya.com/aymy/api/getUserInfo url script-response-body https://raw.githubusercontent.com/ios151/Rewrite/main/aymy.js
+https://www.aiyamanya.com/aymy/api/getUserInfo url script-response-body https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/aymy.js
 
 [mitm] 
 

@@ -4,7 +4,7 @@
 [rewrite_local]
 
 
-https:\/\/api\.dayuclass\.com\/api\/v2\/(course|member\/detail) url script-response-body https://raw.githubusercontent.com/ios151/Rewrite/main/dydsk.js
+https:\/\/api\.dayuclass\.com\/api\/v2\/(course|member\/detail) url script-response-body https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/dydsk.js
 
 [mitm] 
 

@@ -2,7 +2,7 @@
  * 笔神作文
 
 [rewrite_local]
-https://v4.api.bishen.ink/api url script-response-body https://raw.githubusercontent.com/ios151/Rewrite/main/bszw.js
+https://v4.api.bishen.ink/api url script-response-body https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/bszw.js
 [mitm]
 hostname = *.api.bishen.ink
 

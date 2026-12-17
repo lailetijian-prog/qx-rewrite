@@ -5,7 +5,7 @@
  * 
 
 [rewrite_local]
- ^https:\/\/carrotweather\.herokuapp\.com\/parse\/functions\/findSubscriptionsForUserId url script-response-body https://raw.githubusercontent.com/ios151/Rewrite/main/carrot.js
+ ^https:\/\/carrotweather\.herokuapp\.com\/parse\/functions\/findSubscriptionsForUserId url script-response-body https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/carrot.js
 
 [mitm]
 hostname = carrotweather.herokuapp.com

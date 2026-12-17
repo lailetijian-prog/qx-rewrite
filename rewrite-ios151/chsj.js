@@ -2,7 +2,7 @@
  * 插画世界
  * 解锁会员和开屏广告
 [rewrite_local]
-^https:\/\/api2\.vilipix\.com\/api\/v1\/user\/current url script-response-body https://raw.githubusercontent.com/ios151/Rewrite/main/chsj.js
+^https:\/\/api2\.vilipix\.com\/api\/v1\/user\/current url script-response-body https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/chsj.js
 
 [filter_local]
 host, *.adukwai.com, reject

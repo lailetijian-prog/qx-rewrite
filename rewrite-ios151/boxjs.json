@@ -36,7 +36,7 @@
         }
       ],
       "author": "@baby",
-      "script": "https://raw.githubusercontent.com/ios151/Rewrite/refs/heads/main/kdf.js",
+      "script": "https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/kdf.js",
       "icons": [
         "https://raw.githubusercontent.com/ios151/-/main/dingdangmao.jpg",
         "https://raw.githubusercontent.com/ios151/-/main/dingdangmao.jpg"
