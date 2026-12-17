@@ -6,6 +6,6 @@
 hostname = %APPEND% sea.api.lovekeyboard.com
 
 [Script]
-Lovekey-聊天 = type=http-request, pattern=^https://sea\.api\.lovekeyboard\.com/\S*(?:-(?:ow|stream)-msg|stream_super_msg), requires-body=0, script-path=https://raw.githubusercontent.com/ios151/Rewrite/refs/heads/main/lovekey.js, timeout=60
+Lovekey-聊天 = type=http-request, pattern=^https://sea\.api\.lovekeyboard\.com/\S*(?:-(?:ow|stream)-msg|stream_super_msg), requires-body=0, script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/lovekey.js, timeout=60
 
-Lovekey-账号 = type=http-response, pattern=^https://sea\.api\.lovekeyboard\.com/v2/account, requires-body=1, script-path=https://raw.githubusercontent.com/ios151/Rewrite/refs/heads/main/lovekey.js, timeout=60
+Lovekey-账号 = type=http-response, pattern=^https://sea\.api\.lovekeyboard\.com/v2/account, requires-body=1, script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/lovekey.js, timeout=60
