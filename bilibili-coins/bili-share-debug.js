@@ -22,6 +22,16 @@ function decodeForm(body) {
 function safePath(url) {
   return String(url || "").replace(/^https?:\/\/[^/]+/i, "").split("?")[0] || "/";
 }
+function safeQuery(url) {
+  const s = String(url || "").split("?")[1] || "";
+  const q = decodeForm(s.split("#")[0]);
+  const allowed = ["aid", "avid", "share_channel", "share_trace_id", "from", "platform", "build", "ts"];
+  const picked = {};
+  allowed.forEach(function (k) {
+    if (q[k] !== undefined) picked[k] = k === "share_trace_id" ? (q[k] ? "present" : "empty") : q[k];
+  });
+  return picked;
+}
 if (typeof $response !== "undefined" && $response) {
   let info = {};
   try {
@@ -45,7 +55,8 @@ if (typeof $response !== "undefined" && $response) {
   });
   log("请求 method=" + ($request.method || "unknown") +
       " path=" + safePath($request.url) +
-      " params=" + JSON.stringify(picked) +
+      " query=" + JSON.stringify(safeQuery($request.url)) +
+      " bodyParams=" + JSON.stringify(picked) +
       " bodyLength=" + String($request.body || "").length);
   $done($request.body || "");
 }
