@@ -14,14 +14,15 @@ import { fetch as baseFetch } from "@nsnanocat/util/polyfill/fetch.mjs";
 export { $app };
 export { done } from "@nsnanocat/util/lib/done.mjs";
 export { time } from "@nsnanocat/util/lib/time.mjs";
+export { wait } from "@nsnanocat/util/lib/wait.mjs";
 export { Console } from "@nsnanocat/util/polyfill/Console.mjs";
 
-/** util 的 Storage 在 Loon、Stash 上删不掉键：Loon 写 undefined 就是删除，Stash 只能写成空串（读取的地方都认空值） */
+/** util 的 Storage 在 Loon、Stash、Shadowrocket 上删不掉键：Loon 写 undefined 就是删除，Stash 和 Shadowrocket 只能写成空串（读取的地方都认空值） */
 export class Storage extends BaseStorage {
 	static removeItem(keyName) {
 		if (keyName.startsWith("@")) return super.removeItem(keyName);
 		if ($app === "Loon") return globalThis.$persistentStore.write(undefined, keyName);
-		if ($app === "Stash") return globalThis.$persistentStore.write("", keyName);
+		if ($app === "Stash" || $app === "Shadowrocket") return globalThis.$persistentStore.write("", keyName);
 		return super.removeItem(keyName);
 	}
 }

@@ -4,48 +4,91 @@ import { IMAGE_HOST, IMAGE_PATH, USER_AGENT } from "./constants.mjs";
 import { headerOf } from "./headers.mjs";
 import { UpstreamError, endpoint, errorMessage, failureText, fetchWithRetry, mergeHeaders, notJsonError } from "./llm.mjs";
 import { CHUNK_CHARS, MAX_CHUNKS, saveImage } from "./state.mjs";
-import { GEMINI_ROOT, isGeminiURL } from "./urls.mjs";
+import { GEMINI_ROOT, isGeminiURL, isOpenAIURL, isXAIURL } from "./urls.mjs";
 
 /** 图片原文件的大小上限：最多 MAX_CHUNKS 块，每块 CHUNK_CHARS 个 base64 字符（3 字节变 4 个字符） */
 export const MAX_IMAGE_BYTES = (MAX_CHUNKS * CHUNK_CHARS * 3) / 4;
+/** 改图时最多带上几张参考照片，避免单次请求体过大 */
+export const MAX_EDIT_IMAGES = 4;
 
 /** 字节数 → 一位小数的 MB（向上取，免得「9.0 MB 超过了 9.0 MB」） */
 const megabytes = size => (Math.ceil(size / 1e5) / 10).toFixed(1);
+const dataUrl = ({ mime, data }) => `data:${mime};base64,${data}`;
 
-/** 让对话模型决定「要不要画图、画什么」的工具。模型调用它，脚本再去请求画图接口 */
+/**
+ * 取对话里最近一条带照片的消息中的所有照片（最多 MAX_EDIT_IMAGES 张），用于基于原图改图。
+ * @param {{role:string,parts:object[]}[]} messages 内部消息
+ * @returns {{mime:string,data:string}[]} 参考照片列表；没有时为空数组
+ */
+export function sourceImages(messages) {
+	const found = messages.findLast(message => message.parts.some(part => part.type === "image"));
+	if (!found) return [];
+	return found.parts
+		.filter(part => part.type === "image")
+		.slice(0, MAX_EDIT_IMAGES)
+		.map(({ mime, data }) => ({ mime, data }));
+}
+
+/** 这个绘图服务商能不能基于原图改图（Gemini、ChatGPT、Grok 的官方地址），要和 buildImageRequest 里的分支一致 */
+export const canEditImages = ({ baseURL }) => isGeminiURL(baseURL) || isOpenAIURL(baseURL) || isXAIURL(baseURL);
+
+/** 让对话模型决定「要不要画图/改图、怎么画」的工具。模型调用它，脚本再去请求画图或改图接口 */
 export const IMAGE_TOOL = {
 	name: "generate_image",
-	description: "根据用户的要求画一张图片。只在用户明确要求画图、生成图片、换一张图（包括换头像、壁纸）时调用。",
+	description: "根据用户的要求生成新图片，或基于对话里用户发来的照片进行修改、重绘、换背景、转风格。只在用户明确要求画图、生成图片、修图、改图、换一张图（包括换头像、壁纸）时调用。",
 	parameters: {
 		type: "object",
 		properties: {
-			prompt: { type: "string", description: "给绘图模型的详细描述，用英文写：主体、风格、构图、光线、色调。" },
-			caption: { type: "string", description: "用用户的语言写一两句话，向用户说明画了什么。" },
+			prompt: { type: "string", description: "给绘图模型的详细描述，用英文写：主体、风格、构图、光线、色调；如果是修改原图，明确写出要保留和修改的部分。" },
+			caption: { type: "string", description: "用用户的语言写一两句话，向用户说明画了或改了什么。" },
+			use_input_images: { type: "boolean", description: "是否基于对话里用户发来的照片修改或参考。改图、修图、换背景、换风格时设为 true；画全新无关的图时设为 false。" },
 		},
 		required: ["prompt", "caption"],
 	},
 };
 
 /**
- * 构造画图请求。地址是 Google 的，走 Gemini 原生的 :generateContent
+ * 构造画图或改图请求。地址是 Google 的，走 Gemini 原生的 :generateContent
  * （Nano Banana 只有这一条路；Google 的 OpenAI 兼容层会把 /images/generations 转成已经下线的 Imagen :predict，直接 404）；
- * 其余都是 OpenAI 风格的 /images/generations。
+ * 其余纯文生图走 OpenAI 风格的 /images/generations；带参考图改图时 OpenAI 和 Grok 走 JSON 版 /images/edits。
  * @param {{baseURL:string,key:string,model:string,extra:object,userAgent?:string,headers?:object}} image resolveConfig 里的 image 配置（自定义服务商的 User-Agent 和额外请求头也会带上）
- * @param {string} prompt 画图用的描述
+ * @param {string} prompt 画图或改图用的描述
+ * @param {{mime:string,data:string}[]} [images] 要修改的参考照片；为空时走文生图
  * @returns {{url:string,headers:Record<string,string>,body:string}} 请求
+ * @throws {UpstreamError} 带参考图但当前绘图服务商不支持改图时
  */
-export function buildImageRequest(image, prompt) {
+export function buildImageRequest(image, prompt, images = []) {
 	const headers = { "Content-Type": "application/json", Accept: "application/json", "User-Agent": image.userAgent || USER_AGENT };
 	if (isGeminiURL(image.baseURL)) {
+		const parts = [...images.map(({ mime, data }) => ({ inlineData: { mimeType: mime, data } })), { text: prompt }];
 		return {
 			url: `${GEMINI_ROOT}/models/${encodeURIComponent(image.model.replace(/^models\//, ""))}:generateContent`,
 			headers: mergeHeaders({ ...headers, ...(image.key && { "x-goog-api-key": image.key }) }, image.headers),
-			body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseModalities: ["IMAGE"] } }),
+			body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { responseModalities: ["IMAGE"] } }),
 		};
+	}
+	const auth = mergeHeaders({ ...headers, ...(image.key && { Authorization: `Bearer ${image.key}` }) }, image.headers);
+	if (images.length > 0) {
+		if (isOpenAIURL(image.baseURL)) {
+			return {
+				url: endpoint(image.baseURL, "/images/edits"),
+				headers: auth,
+				body: JSON.stringify({ model: image.model, prompt, images: images.map(img => ({ image_url: dataUrl(img) })), ...image.extra }),
+			};
+		}
+		if (isXAIURL(image.baseURL)) {
+			const ref = images.length === 1 ? { image: { url: dataUrl(images[0]), type: "image_url" } } : { images: images.map(img => ({ url: dataUrl(img), type: "image_url" })) };
+			return {
+				url: endpoint(image.baseURL, "/images/edits"),
+				headers: auth,
+				body: JSON.stringify({ model: image.model, prompt, ...ref, ...image.extra }),
+			};
+		}
+		throw new UpstreamError("当前绘图服务商不支持改图（目前支持 Gemini、ChatGPT 和 Grok）。");
 	}
 	return {
 		url: endpoint(image.baseURL, "/images/generations"),
-		headers: mergeHeaders({ ...headers, ...(image.key && { Authorization: `Bearer ${image.key}` }) }, image.headers),
+		headers: auth,
 		body: JSON.stringify({ model: image.model, prompt, ...image.extra }),
 	};
 }
@@ -123,23 +166,43 @@ async function downloadImage(url, { timeout, policy }) {
 }
 
 /**
- * 调用画图接口，拿到图片字节。
- * @param {object} image resolveConfig 里的 image 配置（ok 为 true 的那种）
- * @param {string} prompt 画图用的描述
- * @param {{timeout:number,policy?:string}} options 生成加下载一共能用多少秒，和请求用的策略
- * @returns {Promise<Uint8Array>} 图片字节
- * @throws {UpstreamError} 请求失败、返回里没有图片时
+ * 请求画图或改图接口，读出结果（图片内容或网址）。
+ * @param {object} image resolveConfig 里的 image 配置
+ * @param {string} prompt 画图或改图用的描述
+ * @param {{timeout:number,policy?:string,images?:{mime:string,data:string}[]}} options 请求能用多少秒、请求策略，以及可选的参考照片
+ * @returns {Promise<{b64?:string,url?:string}>} 图片的 base64 内容或下载网址
+ * @throws {UpstreamError} 请求失败、不支持改图、返回里没有图片时
  */
-export async function generateImage(image, prompt, { timeout, policy }) {
-	const started = Date.now();
-	const request = buildImageRequest(image, prompt);
+async function requestImage(image, prompt, { timeout, policy, images = [] }) {
+	const request = buildImageRequest(image, prompt, images);
 	let response;
 	try {
 		response = await fetchWithRetry({ ...request, method: "POST", timeout, ...(policy && { policy }) });
 	} catch (error) {
 		throw new UpstreamError(`连不上画图服务：${failureText(error)}`);
 	}
-	const result = parseImageResponse(response.status, typeof response.body === "string" ? response.body : "", headerOf(response.headers, "content-type"));
+	return parseImageResponse(response.status, typeof response.body === "string" ? response.body : "", headerOf(response.headers, "content-type"));
+}
+
+/**
+ * 调用画图或改图接口，拿到图片字节。默认带的参数（optionalExtra）上游不认、回 400 / 422 时，去掉它再请求一次，和没有这个默认值时的请求一样。
+ * @param {object} image resolveConfig 里的 image 配置（ok 为 true 的那种）
+ * @param {string} prompt 画图或改图用的描述
+ * @param {{timeout:number,policy?:string,images?:{mime:string,data:string}[]}} options 生成加下载一共能用多少秒、请求策略，以及可选的参考照片
+ * @returns {Promise<Uint8Array>} 图片字节
+ * @throws {UpstreamError} 请求失败、不支持改图、返回里没有图片时
+ */
+export async function generateImage(image, prompt, { timeout, policy, images = [] }) {
+	const started = Date.now();
+	let result;
+	try {
+		result = await requestImage(image, prompt, { timeout, policy, images });
+	} catch (error) {
+		const optional = (image.optionalExtra ?? []).filter(key => key in image.extra);
+		if (optional.length === 0 || ![400, 422].includes(error.status)) throw error;
+		const extra = Object.fromEntries(Object.entries(image.extra).filter(([key]) => !optional.includes(key)));
+		result = await requestImage({ ...image, extra }, prompt, { timeout: Math.max(1, secondsLeft(started, timeout)), policy, images });
+	}
 	// 下载只能用生成剩下的时间，两段加起来不能超过总时限
 	const left = Math.max(1, secondsLeft(started, timeout));
 	const bytes = result.b64 ? base64ToBytes(result.b64) : await downloadImage(result.url, { timeout: left, policy });

@@ -2,8 +2,9 @@ import { ARGUMENTS, ON_OFF } from "./arguments.mjs";
 import { ENTRY_PATH, IMAGE_HOST, OAUTH_HOST, PATTERNS, SIRI_HOST } from "./constants.mjs";
 
 const NAME = "Siri 大模型";
-const AUTHOR = "ios151[https://t.me/ios151]";
-const HOMEPAGE = "https://github.com/githubdulong/Script/tree/master/BabyBackup/siri-llm";
+const AUTHOR = "baby";
+const HOMEPAGE = "https://github.com/SirilLM/siri-llm";
+const ICON = "https://raw.githubusercontent.com/SirilLM/siri-llm/main/icons/siri-llm.png";
 const HOSTS = [SIRI_HOST, OAUTH_HOST, IMAGE_HOST];
 /** iOS 设置里「千问 > 反馈与申诉」打开的地址，会直接跳到设置面板（Stash 磁贴点一下就到） */
 const ENTRY_URL = `https://${OAUTH_HOST}${ENTRY_PATH}`;
@@ -18,7 +19,7 @@ const HOOKS = [
 ];
 
 const WHAT = "把 Siri 的通用问答和画图改成用你自己的大模型，写作工具和视觉智能也一并接管，每一项都能单独开关。";
-const MODELS = "支持 Grok / Claude / GPT / Gemini / DeepSeek 和 OpenAI 兼容中转，设置面板里还能添加自己的服务商。";
+const MODELS = "支持 Grok / Claude / ChatGPT / Gemini / DeepSeek 和 OpenAI 兼容中转，设置面板里还能添加自己的服务商。";
 
 /** 脚本的地址：给了前缀就是网址，没给就是文件名（和模块放在同一个目录里用） */
 const scriptUrl = scriptBase => name => {
@@ -26,8 +27,8 @@ const scriptUrl = scriptBase => name => {
 	return scriptBase ? `${scriptBase.replace(/\/+$/, "")}/${file}` : file;
 };
 
-/** 图标地址：脚本前缀末尾的 /dist 换成 /docs/icon.png；前缀不是这个形状（或没给）就没有图标 */
-const iconUrl = scriptBase => (/\/dist\/*$/.test(scriptBase) ? scriptBase.replace(/\/dist\/*$/, "/docs/icon.png") : "");
+/** 图标地址：脚本前缀以 /dist 结尾才写，固定是仓库里的 icons/siri-llm.png；前缀不是这个形状（或没给）就没有图标 */
+const iconUrl = scriptBase => (/\/dist\/*$/.test(scriptBase) ? ICON : "");
 
 /**
  * 生成 Surge 模块（.sgmodule）的文本。
@@ -119,14 +120,14 @@ export function renderLoon({ date, scriptBase = "" }) {
 }
 
 /**
- * 生成 Quantumult X 重写（.quanx.conf）的文本。没有参数、没有面板：设置都在网页设置面板里改。
+ * 生成 Quantumult X 重写（.quanx.conf）的文本，给「远程重写」引用：只有规则和 hostname 行，不能带 [rewrite_local] / [mitm] 段头。没有参数、没有面板：设置都在网页设置面板里改。
  * 需要请求体的用 script-analyze-echo-response（它会等请求体），其余用 script-echo-response。
  * @param {{scriptBase?:string}} options scriptBase 同 renderModule
  * @returns {string} 重写文件内容
  */
 export function renderQuanX({ scriptBase = "" }) {
 	const at = scriptUrl(scriptBase);
-	return ["[rewrite_local]", ...HOOKS.map(({ name, pattern, wait }) => `${pattern} url ${wait ? "script-analyze-echo-response" : "script-echo-response"} ${at(name)}`), "", "[mitm]", `hostname = ${HOSTS.join(", ")}`, ""].join("\n");
+	return [...HOOKS.map(({ name, pattern, wait }) => `${pattern} url ${wait ? "script-analyze-echo-response" : "script-echo-response"} ${at(name)}`), "", `hostname = ${HOSTS.join(", ")}`, ""].join("\n");
 }
 
 /** YAML 的单引号字符串：里面的单引号写两个 */
@@ -208,6 +209,39 @@ export function renderStash({ version, date, scriptBase = "" }) {
 		"",
 		"script-providers:",
 		...providers,
+		"",
+	].join("\n");
+}
+
+/**
+ * 生成 Shadowrocket 模块（.sgmodule）的文本。
+ * 没有 Surge 的 [Panel]、#!arguments 和 argument=，设置都在网页设置面板里改；脚本用 WebView 引擎（小火箭 2.2.78 起支持）。
+ * 写法：参数紧凑无空格、script-path 紧跟 pattern、requires-body=true。
+ * @param {{version:string,date:string,scriptBase?:string}} options scriptBase 同 renderModule
+ * @returns {string} 模块文件内容
+ */
+export function renderShadowrocket({ version, date, scriptBase = "" }) {
+	const at = scriptUrl(scriptBase);
+	const icon = iconUrl(scriptBase);
+	const scripts = HOOKS.map(({ name, pattern, body, binary, timeout }) => {
+		const options = ["type=http-request", `pattern=${pattern}`, `script-path=${at(name)}`, ...(body ? ["requires-body=true", `max-size=${body}`] : []), ...(binary ? ["binary-body-mode=1"] : []), `timeout=${timeout}`, "engine=webview"];
+		return `SiriLLM.${name} = ${options.join(",")}`;
+	});
+	return [
+		`#!name=${NAME}`,
+		`#!desc=${WHAT}${MODELS}密钥和模型名在设置面板里填写：iOS 设置 > 千问 > 反馈与申诉。`,
+		`#!author=${AUTHOR}`,
+		"#!system=ios",
+		"#!category=AI",
+		`#!version=${version}`,
+		`#!date=${date}`,
+		...(icon ? [`#!icon=${icon}`] : []),
+		"",
+		"[Script]",
+		...scripts,
+		"",
+		"[MITM]",
+		`hostname = %APPEND% ${HOSTS.join(", ")}`,
 		"",
 	].join("\n");
 }

@@ -96,7 +96,8 @@ const RULES = {
 	RelayFormat: raw => {
 		const text = raw.trim().toLowerCase();
 		if (!text) return ok("");
-		return ["openai", "anthropic", "claude"].includes(text) ? ok(text === "openai" ? "openai" : "anthropic") : fail("接口格式只能选 OpenAI 或 Claude。");
+		if (text === "openai" || text === "responses") return ok(text);
+		return ["anthropic", "claude"].includes(text) ? ok("anthropic") : fail("接口格式只能选 OpenAI、Responses 或 Claude。");
 	},
 	ImageProvider: raw => {
 		if (!raw.trim()) return ok("");
@@ -141,8 +142,9 @@ RULES.VisionPrompt = raw => {
 	const out = RULES.SystemPrompt(raw);
 	return out.error ? fail(out.error.replace("系统提示词", "视觉智能提示词")) : out;
 };
-// 接管项的开关
+// 接管项的开关，和联网搜索的开关
 for (const { arg } of FEATURES) RULES[arg] = toggle;
+RULES.WebSearch = toggle;
 // 每家服务商的密钥和模型名称
 for (const { arg, label } of Object.values(PROVIDERS)) {
 	RULES[`${arg}Key`] = secret(`${label} 的密钥`);
