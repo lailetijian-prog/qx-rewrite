@@ -8,7 +8,7 @@ FT中文网 外区
 ***********************
 
 [rewrite_local]
-^https:\/\/.*\.cloudfront\.net\/index\.php\/jsapi\/paywall url script-response-body https://raw.githubusercontent.com/ios151/Rewrite/main/FTzhongwenwang.js
+^https:\/\/.*\.cloudfront\.net\/index\.php\/jsapi\/paywall url script-response-body https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/FTzhongwenwang.js
 [mitm] 
 hostname = *.cloudfront.net
 

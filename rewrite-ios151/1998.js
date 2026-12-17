@@ -4,7 +4,7 @@
 
 [rewrite_local]
 
-^https:\/\/.*\.1998xuexi\.com\/source-gateway\/store-web-new\/app\/(course\/getCurrCatalogue\.action|material\/getMaterialCateLog\.action|vip\/getMemberVipInfo\.action|vip\/getVipInfomationAll\.action) url script-response-body https://raw.githubusercontent.com/ios151/Rewrite/main/1998.js
+^https:\/\/.*\.1998xuexi\.com\/source-gateway\/store-web-new\/app\/(course\/getCurrCatalogue\.action|material\/getMaterialCateLog\.action|vip\/getMemberVipInfo\.action|vip\/getVipInfomationAll\.action) url script-response-body https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/1998.js
 
 [mitm]
 hostname = *.1998xuexi.com, *.1998xuexi.com

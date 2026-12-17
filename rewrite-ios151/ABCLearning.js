@@ -2,7 +2,7 @@
 ABCLearning
 美国原版A-Z分级阅读
 [rewrite_local]
-https:\/\/ios\.abc-learning\.net\/api\/v.*\/learning\/(book\/list|home\/layout|cartoon\/album\/list|scene-dialogue\/list) url script-response-body https://raw.githubusercontent.com/ios151/Rewrite/main/ABCLearning.js
+https:\/\/ios\.abc-learning\.net\/api\/v.*\/learning\/(book\/list|home\/layout|cartoon\/album\/list|scene-dialogue\/list) url script-response-body https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/ABCLearning.js
 [mitm]
 hostname = ios.abc-learning.net
 

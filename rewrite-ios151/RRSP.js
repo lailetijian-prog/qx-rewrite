@@ -15,7 +15,7 @@
 };
  ==== Quantumultx ===
 [rewrite_local]
-^https?:\/\/api\.rrmj\.plus\/m-station\/drama\/(?:page|play) url script-request-header https://raw.githubusercontent.com/ios151/Rewrite/refs/heads/main/RRSP.js
+^https?:\/\/api\.rrmj\.plus\/m-station\/drama\/(?:page|play) url script-request-header https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/RRSP.js
 [mitm]
 hostname = api.rrmj.plus
 

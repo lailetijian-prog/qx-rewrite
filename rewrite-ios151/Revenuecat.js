@@ -32,9 +32,9 @@
 
 [rewrite_local]
 #修改
-^https:\/\/(api\.revenuecat\.com|api\.rc-backup\.com)\/.+\/(receipts$|subscribers\/[^/]+$) url script-response-body https://raw.githubusercontent.com/ios151/Rewrite/main/Revenuecat.js
+^https:\/\/(api\.revenuecat\.com|api\.rc-backup\.com)\/.+\/(receipts$|subscribers\/[^/]+$) url script-response-body https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/Revenuecat.js
 #清理
-^https:\/\/(api\.revenuecat\.com|api\.rc-backup\.com)\/.+\/(receipts$|subscribers\/[^/]+$) url script-request-header https://raw.githubusercontent.com/ios151/Rewrite/main/Revenuecat.js
+^https:\/\/(api\.revenuecat\.com|api\.rc-backup\.com)\/.+\/(receipts$|subscribers\/[^/]+$) url script-request-header https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/Revenuecat.js
 
 https://api.lianjiu.fun/app/api/v1/profile url reject
 

@@ -8,7 +8,7 @@
 
 [rewrite_local]
 
-^https:\/\/litebhapi\.belugabh\.com\/personal_center\/(my_homepage|user_equity_status_list) url script-response-body https://raw.githubusercontent.com/ios151/Rewrite/main/BHpro.js
+^https:\/\/litebhapi\.belugabh\.com\/personal_center\/(my_homepage|user_equity_status_list) url script-response-body https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/BHpro.js
 
 [mitm]
 hostname = litebhapi.belugabh.com
