@@ -114,12 +114,42 @@ async function signBiliBili() {
 	if (config.cookie && await me()) {
 		const before = Math.floor(config.user.money)
 		await queryStatus()
+		// 每日登录经验：仅访问首页触发服务端登录结算，不调用观看心跳、不播放视频
+		if (config.user.num === 0) {
+			await triggerDailyLogin()
+			await $.wait(2500)
+			await queryStatus()
+		}
 		await silver2coin()
 		await me()
 		const after = Math.floor(config.user.money)
 		$.msg(`${$.name} [${config.user.uname}]`, after>before?`✅硬币 +${after-before}`:"今日登录已记录", `硬币: ${before} → ${after}\n登录任务: ${config.user.num?"已完成":"未完成"}`)
 	} else {
 		$.msg(`${$.name} 任务失败`, `📅 ${startTime}`, "🤒请更新cookie（开B站App或登录m.bilibili.com抓取）")
+	}
+}
+
+// 仅触发每日登录结算：访问B站首页；不模拟播放、不发送观看heartbeat
+async function triggerDailyLogin() {
+	$.log("#### 尝试触发每日登录结算（不观看视频）")
+	const myRequest = {
+		url: "https://www.bilibili.com/",
+		headers: {
+			...baseHeaders,
+			"referer": "https://www.bilibili.com/",
+			"accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+		}
+	}
+	try {
+		const response = await $.fetch(myRequest)
+		if (response.ok) {
+			$.log("- B站首页访问成功（HTTP " + response.status + "），等待登录经验结算")
+		} else {
+			$.log("- B站首页访问失败（HTTP " + response.status + "）")
+		}
+	} catch (e) {
+		$.log("- B站首页请求异常")
+		$.logErr(e)
 	}
 }
 
