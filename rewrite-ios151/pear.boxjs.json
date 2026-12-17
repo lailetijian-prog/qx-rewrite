@@ -113,7 +113,7 @@
                 "https://raw.githubusercontent.com/sE7En0908/Icon/refs/heads/master/1818.png",
                 "https://raw.githubusercontent.com/sE7En0908/Icon/refs/heads/master/GitHub.png"
             ],
-            "script": "https://raw.githubusercontent.com/ios151/Rewrite/refs/heads/main/pear.js"
+            "script": "https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/pear.js"
         },
         {
             "id": "InsavSettings",
@@ -254,9 +254,9 @@
             "author": "@Jsforbaby",
             "repo": "https://t.me/GithubYu9191",
             "icons": [
-                "https://raw.githubusercontent.com/ios151/Rewrite/refs/heads/main/insav-tv/modules/insav.png"
+                "https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/insav-tv/modules/insav.png"
             ],
-            "script": "https://raw.githubusercontent.com/ios151/Rewrite/refs/heads/main/insav.js"
+            "script": "https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/insav.js"
         },
         {
             "id": "QiyouShequSettings",
@@ -413,11 +413,11 @@
                 }
             ],
             "author": "ios151 Rewrite",
-            "repo": "https://github.com/ios151/Rewrite",
+            "repo": "https://github.com/lailetijian-prog/qx-rewrite/tree/main/rewrite-ios151",
             "icons": [
                 "https://raw.githubusercontent.com/ios151/-/main/qiyou.png"
             ],
-            "script": "https://raw.githubusercontent.com/ios151/Rewrite/refs/heads/main/qiyoushe/dist/qiyoushequ.js"
+            "script": "https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/qiyoushe/dist/qiyoushequ.js"
         },
         {
             "id": "PorntubeSettings",
@@ -574,11 +574,11 @@
                 }
             ],
             "author": "ios151 Rewrite",
-            "repo": "https://github.com/ios151/Rewrite",
+            "repo": "https://github.com/lailetijian-prog/qx-rewrite/tree/main/rewrite-ios151",
             "icons": [
                 "https://raw.githubusercontent.com/fishdown/Icon/master/app/porntube.png"
             ],
-            "script": "https://raw.githubusercontent.com/ios151/Rewrite/refs/heads/main/porntube/dist/porntube.js"
+            "script": "https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/porntube/dist/porntube.js"
         }
     ]
 }

@@ -3,7 +3,7 @@
  * @ios151
  *
  * [rewrite_local]
- * ^https?:\/\/[\w-]+\.qsh\d+\.(?:com|cn|org\.cn)\/(?:source\/plugin\/qsts_app\/index\.php|mserver)\/ url script-response-body https://raw.githubusercontent.com/ios151/Rewrite/refs/heads/main/qishe/qishe.js
+ * ^https?:\/\/[\w-]+\.qsh\d+\.(?:com|cn|org\.cn)\/(?:source\/plugin\/qsts_app\/index\.php|mserver)\/ url script-response-body https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/qishe/qishe.js
  *
  * [mitm]
  * hostname = *.qsh526215.org.cn, *.qsh526724.com

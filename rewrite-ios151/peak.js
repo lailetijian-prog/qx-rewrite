@@ -3,7 +3,7 @@
  * 解锁Pro终身
 
 [rewrite_local]
-https://billing.peakcloud.org/billing/2/user/me url script-response-body https://raw.githubusercontent.com/ios151/Rewrite/main/peak.js
+https://billing.peakcloud.org/billing/2/user/me url script-response-body https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/peak.js
 
 [mitm]
 hostname = billing.peakcloud.org
