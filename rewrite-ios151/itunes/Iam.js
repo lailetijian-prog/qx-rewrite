@@ -5,7 +5,7 @@ Iam-每日自我肯定
 [rewrite_local]
 
 
-^https:\/\/buy\.itunes\.apple\.com\/verifyReceipt url script-response-body https://raw.githubusercontent.com/ios151/Rewrite/main/itunes/Iam.js
+^https:\/\/buy\.itunes\.apple\.com\/verifyReceipt url script-response-body https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/itunes/Iam.js
 
 [mitm] 
 
