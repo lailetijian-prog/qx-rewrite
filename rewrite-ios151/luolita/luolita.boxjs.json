@@ -2,7 +2,7 @@
     "id": "Luolita.app",
     "name": "洛丽塔",
     "author": "ios151 Rewrite",
-    "icon": "https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/luolita/modules/luolita.png",
+    "icon": "https://raw.githubusercontent.com/MilesLabPro/Rewrite-ios151/main/luolita/modules/luolita.png",
     "repo": "https://github.com/lailetijian-prog/qx-rewrite/tree/main/rewrite-ios151",
     "apps": [
         {
@@ -90,7 +90,7 @@
             "author": "ios151 Rewrite",
             "repo": "https://github.com/lailetijian-prog/qx-rewrite/tree/main/rewrite-ios151",
             "icons": [
-                "https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/luolita/modules/luolita.png"
+                "https://raw.githubusercontent.com/MilesLabPro/Rewrite-ios151/main/luolita/modules/luolita.png"
             ],
             "script": "https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/luolita/dist/luolita.js"
         }

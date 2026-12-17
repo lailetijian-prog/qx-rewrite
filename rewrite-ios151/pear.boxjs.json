@@ -254,9 +254,9 @@
             "author": "@Jsforbaby",
             "repo": "https://t.me/GithubYu9191",
             "icons": [
-                "https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/insav-tv/modules/insav.png"
+                "https://raw.githubusercontent.com/MilesLabPro/Rewrite-ios151/main/insav-tv/modules/insav.png"
             ],
-            "script": "https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/insav.js"
+            "script": "https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/insav-tv/dist/insav.js"
         },
         {
             "id": "QiyouShequSettings",
