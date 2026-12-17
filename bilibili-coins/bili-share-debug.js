@@ -1,56 +1,51 @@
 /*
- * B站分享请求诊断脚本（Quantumult X）
- * 仅记录官方分享完成接口的必要诊断字段，不修改请求、不自动分享。
- * 不记录 Cookie、Authorization、access_key、SESSDATA、bili_jct 等凭证。
+ * B站官方客户端请求诊断（Quantumult X）
+ * 临时诊断 app.bilibili.com 的请求路径，定位真实分享接口。
+ * 仅记录请求方法、URL路径、少量白名单参数及响应业务码。
+ * 不记录请求头、Cookie、Authorization、access_key、SESSDATA 或原始响应体。
  */
-
-function log(message) {
-  console.log("[B站分享诊断] " + message);
-}
-
+function log(s) { console.log("[B站分享诊断] " + s); }
 function decodeForm(body) {
   const out = {};
   String(body || "").split("&").forEach(function (part) {
     if (!part) return;
-    const index = part.indexOf("=");
-    const key = index >= 0 ? part.slice(0, index) : part;
-    const value = index >= 0 ? part.slice(index + 1) : "";
+    const i = part.indexOf("=");
+    const k = i >= 0 ? part.slice(0, i) : part;
+    const v = i >= 0 ? part.slice(i + 1) : "";
     try {
-      out[decodeURIComponent(key.replace(/\+/g, " "))] =
-        decodeURIComponent(value.replace(/\+/g, " "));
-    } catch (_) {
-      out[key] = value;
-    }
+      out[decodeURIComponent(k.replace(/\+/g, " "))] =
+        decodeURIComponent(v.replace(/\+/g, " "));
+    } catch (_) { out[k] = ""; }
   });
   return out;
 }
-
+function safePath(url) {
+  return String(url || "").replace(/^https?:\/\/[^/]+/i, "").split("?")[0] || "/";
+}
 if (typeof $response !== "undefined" && $response) {
-  // 响应阶段：只记录状态码和服务端业务结果
-  const status = $response.statusCode || "unknown";
-  let result = "响应体为空或非 JSON";
+  let info = {};
   try {
-    const json = JSON.parse($response.body || "{}");
-    result = JSON.stringify({
-      code: json.code,
-      message: json.message,
-      toast: json.data && json.data.toast,
-      aid: json.data && json.data.aid
-    });
-  } catch (_) {
-    result = String($response.body || "").slice(0, 300);
-  }
-  log("响应 status=" + status + " result=" + result);
+    const j = JSON.parse($response.body || "{}");
+    info = {
+      code: typeof j.code === "number" ? j.code : undefined,
+      message: typeof j.message === "string" ? j.message.slice(0, 100) : undefined,
+      toast: j.data && typeof j.data.toast === "string" ? j.data.toast.slice(0, 100) : undefined
+    };
+  } catch (_) { info = { body: "non-json-or-empty" }; }
+  log("响应 path=" + safePath($request.url) +
+      " status=" + ($response.statusCode || "unknown") +
+      " result=" + JSON.stringify(info));
   $done($response.body);
 } else {
-  // 请求阶段：仅记录分享参数，不输出任何请求头或 Cookie
-  const params = decodeForm($request.body || "");
-  log("请求 method=" + ($request.method || "unknown"));
-  log("请求 URL=" + String($request.url || "").split("?")[0]);
-  log("参数 aid=" + (params.aid || "(缺失)"));
-  log("参数 share_channel=" + (params.share_channel || "(缺失)"));
-  log("参数 share_trace_id=" + (params.share_trace_id ? "存在" : "缺失"));
-  log("参数 from=" + (params.from || "(缺失)"));
-  log("原始请求体长度=" + String($request.body || "").length);
+  const p = decodeForm($request.body || "");
+  const allowed = ["aid", "avid", "share_channel", "share_trace_id", "from", "platform", "build", "ts"];
+  const picked = {};
+  allowed.forEach(function (k) {
+    if (p[k] !== undefined) picked[k] = k === "share_trace_id" ? (p[k] ? "present" : "empty") : p[k];
+  });
+  log("请求 method=" + ($request.method || "unknown") +
+      " path=" + safePath($request.url) +
+      " params=" + JSON.stringify(picked) +
+      " bodyLength=" + String($request.body || "").length);
   $done($request.body || "");
 }
