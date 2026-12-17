@@ -3,7 +3,7 @@
  * 壁纸获取
 
 [rewrite_local]
-^https:\/\/worker\.elsonwx\.com\/api\/v1 url script-response-body https://raw.githubusercontent.com/ios151/Rewrite/main/wallhaven.js
+^https:\/\/worker\.elsonwx\.com\/api\/v1 url script-response-body https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/wallhaven.js
 
 [mitm]
 hostname = worker.elsonwx.com

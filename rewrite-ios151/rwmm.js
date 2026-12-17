@@ -4,7 +4,7 @@
 解锁会员权益
 [rewrite_local]
 
-https://www.pdreamer.com/aymyProd/api/getUserInfo url script-response-body https://raw.githubusercontent.com/ios151/Rewrite/main/rwmm.js
+https://www.pdreamer.com/aymyProd/api/getUserInfo url script-response-body https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/rwmm.js
 
 [mitm] 
 

@@ -4,7 +4,7 @@
 2026-05-06 17点24分
 
 [rewrite_local]
-^https?:\/\/[^\/]*zimuquan[^\/]*\/index\.php\/vod\/play\/ url script-response-body https://raw.githubusercontent.com/ios151/Rewrite/refs/heads/main/zimuquan.js
+^https?:\/\/[^\/]*zimuquan[^\/]*\/index\.php\/vod\/play\/ url script-response-body https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/zimuquan.js
 
 [mitm]
 hostname = *.zimuquan*.top, *.zimuquan*.uk, *.zimuquan*.com

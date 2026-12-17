@@ -4,7 +4,7 @@
 
 [rewrite_local]
 
-http:\/\/.*\.aliyunga0019\.com\/yunbao\/curnd url script-response-body https://raw.githubusercontent.com/ios151/Rewrite/main/sgvpn.js
+http:\/\/.*\.aliyunga0019\.com\/yunbao\/curnd url script-response-body https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/rewrite-ios151/sgvpn.js
 
 [mitm]
 
