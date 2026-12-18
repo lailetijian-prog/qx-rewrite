@@ -1,0 +1,6 @@
+# Hey淘宝Global QX 分流 v1：只保留可等价转换的调度/HTTPDNS 域名拦截
+# 丢弃（QX 无 AND/PROTOCOL/DEST-PORT 组合）：QUIC 阻断、私有协议连接拦截、海外网关 IP 段拦截、AMDC 裸 IP URL-REGEX。
+# 影响：淘宝若走 QUIC/私有协议直连 IP，脚本碰不到、去广告可能失效；杀 App 重开一般回 HTTPS。不要用宽 IP 段 reject 代替，会误杀正常 HTTPS。
+HOST,amdc.m.taobao.com,reject
+HOST,amdc.alibabachengdun.com,reject
+HOST,httpdns.alicdn.com,reject

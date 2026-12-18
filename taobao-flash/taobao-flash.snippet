@@ -1,0 +1,32 @@
+# Hey淘宝闪购 QX 分流 v1：HTTPDNS/广告/埋点 reject + 业务域名 direct
+# 丢弃（QX 无 AND/PROTOCOL/DEST-PORT 组合）：QUIC 阻断 5 条、私有协议连接拦截 11 条。影响：核心网关走 QUIC/私有协议时脚本碰不到、净化偶发失效，杀 App 重开一般恢复。
+HOST,o2oad.elemecdn.com,reject
+HOST,amdc.m.ele.me,reject
+HOST,amdc.m.taobao.com,reject
+HOST,amdc.alibabachengdun.com,reject
+HOST,httpdns.alicdn.com,reject
+HOST,ems.youku.com,reject
+HOST,hudong.alicdn.com,reject
+HOST,tunion-api.m.taobao.com,reject
+HOST,wgo.mmstat.com,reject
+HOST,log.mmstat.com,reject
+HOST,loggw-ex.alipay.com,reject
+HOST,adashx.m.taobao.com,reject
+HOST,h-adashx.ut.taobao.com,reject
+HOST,adashbc.ut.taobao.com,reject
+HOST,adashxgc.ut.taobao.com,reject
+HOST,m-adash.m.taobao.com,reject
+HOST-SUFFIX,client-api.ele.me,reject
+HOST-SUFFIX,grand.ele.me,reject
+HOST-SUFFIX,mobile-pubt.ele.me,reject
+HOST-SUFFIX,newton-api.ele.me,reject
+HOST-SUFFIX,ut.ele.me,reject
+HOST-SUFFIX,ele.me,direct
+HOST-SUFFIX,elemecdn.com,direct
+HOST-SUFFIX,taobao.com,direct
+HOST-SUFFIX,alicdn.com,direct
+HOST-SUFFIX,aliyuncs.com,direct
+HOST-SUFFIX,aliapp.org,direct
+HOST-SUFFIX,alibabachengdun.com,direct
+HOST-SUFFIX,alipay.com,direct
+HOST-SUFFIX,alipayobjects.com,direct
