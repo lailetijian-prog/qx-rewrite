@@ -240,6 +240,7 @@ function heyGlobal() {
   }
 
   // 首页：只处理全球版（容器名带 _intl）
+  try { console.log("[taobao-global] resp " + url.slice(0,120) + " len=" + body.length + " intl=" + (body.indexOf("_intl")>=0)); } catch(_){}
   if (!/newface\.awesome\.(?:get|newget)/.test(url) || body.indexOf("_intl") < 0) return $done({});
   let obj;
   try { obj = JSON.parse(body); } catch (_) { return $done({}); }
@@ -496,5 +497,5 @@ function heyGlobal() {
     return echo(200, "text/html; charset=utf-8", html);
   }
 }
-console.log("[taobao-global] v1");
+console.log("[taobao-global] v2");
 try { heyGlobal(); } catch (_) { $done({}); }
