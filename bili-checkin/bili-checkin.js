@@ -73,7 +73,7 @@ var lib={qr_matrix:qr,qr_to_text:text,qr_to_halfblock:half,qr_to_png_base64:byte
  */
 (function () {
   'use strict';
-  var VERSION = 'v1';
+  var VERSION = 'v2';
   console.log('[bili-coin] ' + VERSION + ' start');
   var API = { main: 'https://api.bilibili.com', live: 'https://api.live.bilibili.com', pass: 'https://passport.bilibili.com' };
   var UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15';
@@ -89,7 +89,7 @@ var lib={qr_matrix:qr,qr_to_text:text,qr_to_halfblock:half,qr_to_png_base64:byte
   function params() {
     var out = {}, src = '';
     try { src = ($environment && $environment.sourcePath) || ''; } catch (e) {}
-    var frag = src.split('#')[1] || '';
+    var frag = src.split('#')[1] || (src.split('?')[1] || '').split('#')[0];
     frag.split('&').forEach(function (kv) { var p = kv.split('='); if (p[0]) out[p[0]] = decodeURIComponent(p.slice(1).join('=') || ''); });
     return out;
   }
