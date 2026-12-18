@@ -1,5 +1,5 @@
-// [pddpure] v1 QX版（源 Hey-sayiwanna PDDPure v15 / 模块 v19，脚本原生兼容 QX）
-console.log('[pddpure] v1');
+// [pddpure] v2 QX版（源 Hey-sayiwanna PDDPure v15 / 模块 v19，脚本原生兼容 QX）
+console.log('[pddpure] v2');
 // PDDPure.v15.js — 拼多多去广告与底栏/首页(含长辈版)/个人中心极致精简脚本 (Hey-sayiwanna)
 // v15：拼多多 8.36 首页「百亿补贴」和「多多买菜」是并排的一张双列卡（module_order 里两项都标 double_column），
 //      只留百亿补贴、删掉多多买菜，App 就整张不画，「百亿补贴」开关打开也没反应。开关打开时，和它并排的那一项一起留着
@@ -410,6 +410,7 @@ console.log('[pddpure] v1');
       }
       // v5：服务区（专属客服 / 收货地址 / 设置）最后加一个「去广告设置」
       const pt = obj.result || obj;
+      try { console.log("[pddpure] personal hub keys=" + Object.keys(pt||{}).join(",") + " icon_set=" + (pt.icon_set?Object.keys(pt.icon_set).join(","):"none") + " third=" + (pt.icon_set&&Array.isArray(pt.icon_set.third_personal_icons)?pt.icon_set.third_personal_icons.length:"no")); } catch(_){}
       if (pt.icon_set && Array.isArray(pt.icon_set.third_personal_icons) &&
           !pt.icon_set.third_personal_icons.some((ic) => ic && ic.app_name === "pddpure_settings")) {
         pt.icon_set.third_personal_icons.push({
