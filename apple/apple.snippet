@@ -1,0 +1,37 @@
+# 苹果服务分流（Quantumult X）
+# 策略组：苹果服务（需已在 [policy] 中存在）
+# 依据 blackmatrix7/ios_rule_script Apple 规则集精简：只保留核心域名后缀，
+# apple.com 一条已覆盖 App Store/iTunes/Apple Music/推送(courier.push.apple.com)/
+# Siri/系统更新等子域名。Apple Intelligence 域名不在此列，仍走 AppleAI 组，
+# 导入时把本分流放在「苹果AI」分流之后、AppStore/国内直连之前。
+
+# Apple 主域与服务
+HOST-SUFFIX,apple.com,苹果服务
+HOST-SUFFIX,apple.cn,苹果服务
+HOST-SUFFIX,apple.news,苹果服务
+HOST-SUFFIX,applemusic.com,苹果服务
+HOST-SUFFIX,itunes.com,苹果服务
+
+# iCloud / CloudKit
+HOST-SUFFIX,icloud.com,苹果服务
+HOST-SUFFIX,icloud-content.com,苹果服务
+HOST-SUFFIX,apple-cloudkit.com,苹果服务
+HOST-SUFFIX,apple-livephotoskit.com,苹果服务
+
+# CDN / 下载 / 静态资源
+HOST-SUFFIX,mzstatic.com,苹果服务
+HOST-SUFFIX,cdn-apple.com,苹果服务
+HOST-SUFFIX,aaplimg.com,苹果服务
+HOST-SUFFIX,apple-dns.net,苹果服务
+HOST-SUFFIX,apple-dns.cn,苹果服务
+
+# 地图 / 支付 / TestFlight
+HOST-SUFFIX,apple-mapkit.com,苹果服务
+HOST-SUFFIX,apple-pay.com,苹果服务
+HOST-SUFFIX,testflightapp.com,苹果服务
+
+# Apple IP 段（推送等直连 IP 时命中，源自 blackmatrix7）
+IP-CIDR,17.0.0.0/8,苹果服务
+IP6-CIDR,2403:300::/32,苹果服务
+IP6-CIDR,2620:149::/32,苹果服务
+IP6-CIDR,2a01:b740::/32,苹果服务
