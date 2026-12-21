@@ -1,7 +1,8 @@
-// 淘宝淘金币签到 QX版 v1：首次手动签存请求，每天 8:40 重放
-console.log("[taobao-coin] v1");
+// 淘宝淘金币签到 QX版 v2：首次手动签存请求，每天 8:40 重放
+console.log("[taobao-coin] v2");
 var KEY = "taobao_coin_sign_req";
 if (typeof $request !== "undefined" && $request && $request.url) {
+  try { console.log("[taobao-coin] capture " + $request.url.split("?")[0]); } catch (e) {}
   var h = {}; var src = $request.headers || {};
   Object.keys(src).forEach(function (k) { if (k[0] !== ":") h[k] = src[k]; });
   var val = JSON.stringify({ url: $request.url, headers: h });
