@@ -1,0 +1,3 @@
+0 0 1 1 * https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/ip-toolbox/ip-purity-qx.js, tag=纯净度检测 Pro, img-url=https://raw.githubusercontent.com/RikkaSaiko1/clash_config/main/Loon/ip-purity-icon.png, enabled=true
+0 0 1 1 * https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/ip-toolbox/ip-purity-unlock-qx.js, tag=解锁能力检测 Pro, img-url=https://raw.githubusercontent.com/RikkaSaiko1/clash_config/main/Loon/ip-purity-icon.png, enabled=true
+0 0 1 1 * https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/ip-toolbox/ip-purity-route-qx.js, tag=入口落地 Pro, img-url=https://raw.githubusercontent.com/RikkaSaiko1/clash_config/main/Loon/ip-purity-icon.png, enabled=true
