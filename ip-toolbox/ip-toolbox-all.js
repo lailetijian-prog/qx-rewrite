@@ -1,6 +1,8 @@
 /* QX 合并版 v1：纯净度 / 解锁能力 / 入口落地依次跑，结果合并成一条通知。
    请求走圈X当前分流（无长按指定节点）；结果用通知显示（无弹窗/html）。 */
-console.log('[ip-toolbox-all] v1');
+console.log('[ip-toolbox-all] v2-event');
+var __qxPolicy=(typeof $environment!=='undefined'&&$environment&&typeof $environment.params==='string'&&$environment.params)?$environment.params:'';
+console.log('[ip-toolbox-all] policy=' + (__qxPolicy||'(current)'));
 var $argument = (typeof $environment !== 'undefined' && $environment && $environment.sourcePath && $environment.sourcePath.indexOf('#') !== -1)
   ? $environment.sourcePath.slice($environment.sourcePath.indexOf('#') + 1) : '';
 var $httpClient = {
@@ -9,6 +11,7 @@ var $httpClient = {
 };
 function qxFetch(method, o, cb) {
   var opts = { url: o.url, method: method, headers: o.headers || {} };
+  if (__qxPolicy) opts.opts = { policy: __qxPolicy };
   if (o.body !== undefined && o.body !== null) opts.body = o.body;
   $task.fetch(opts).then(function (r) {
     cb(null, { status: r.statusCode, headers: r.headers || {} }, o['binary-mode'] ? r.bodyBytes : r.body);
@@ -202,6 +205,7 @@ var NODE_NAME = '';
 if (typeof RAW_NODE === 'string') NODE_NAME = RAW_NODE;
 else if (RAW_NODE && typeof RAW_NODE === 'object') NODE_NAME = RAW_NODE.name || RAW_NODE.node || RAW_NODE.id || '';
 NODE_NAME = String(NODE_NAME || '').trim();
+if (!NODE_NAME && typeof PARAMS === 'string') NODE_NAME = PARAMS;
 if (!NODE_NAME && PARAMS.policyGroup) NODE_NAME = String(PARAMS.policyGroup);
 
 var UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1';
@@ -2084,6 +2088,6 @@ __qxRunSection('IP 纯净度检测', main)
     .then(function () {
         var merged = __qxSections.length ? __qxSections.join('\n\n──────────\n\n') : '检测失败：无结果';
         console.log('[ip-toolbox-all] done\n' + merged);
-        $notify('IP 检测工具箱 Pro', '纯净度 · 解锁 · 入口落地', merged);
-        if (__qxDone) __qxDone();
+        var __html = merged.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>');
+        if (__qxDone) __qxDone({ title: 'IP 检测工具箱 Pro' + (__qxPolicy ? ' · ' + __qxPolicy : ''), htmlMessage: __html });
     });
