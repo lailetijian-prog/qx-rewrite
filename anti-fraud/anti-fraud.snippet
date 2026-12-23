@@ -1,0 +1,26 @@
+# 反诈拦截（Quantumult X 分流）
+# 来源：idp-stuff/loon-plugins rule/anti-fraud-cn.list，全部 reject。
+# 导入时关闭资源解析器（parser off），放在兜底规则之前。
+# 注意：含 mps.gov.cn（公安部）、miit.gov.cn（工信部）等官方域名，
+# 拦截后这些官网/App 接口将打不开；不需要可删对应行。
+
+# 国家反诈中心 App 后端
+host-suffix, gjfzpt.cn, reject
+host, fzapp.chanct.cn, reject
+host, oss.chanct.cn, reject
+host-keyword, 96110, reject
+host-keyword, fzapp, reject
+
+# 官方反诈/举报平台
+host-suffix, gjfzzx.gov.cn, reject
+host-suffix, 96110.gov.cn, reject
+host-suffix, mps.gov.cn, reject
+host-suffix, miit.gov.cn, reject
+host-suffix, 12321.cn, reject
+host-suffix, 12377.cn, reject
+host-suffix, 12389.gov.cn, reject
+host-suffix, caict.ac.cn, reject
+host-suffix, 110.cqqgsafe.com, reject
+
+# IP（公开规则集记录，用途未完全确认，IP 可能变动）
+ip-cidr, 219.143.187.136/32, reject
