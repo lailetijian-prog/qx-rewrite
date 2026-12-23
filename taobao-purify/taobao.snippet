@@ -1,0 +1,27 @@
+# 淘宝去广告分流（圈X版，源 vyren968/scripts Loon 版）
+# 导入时资源解析器关。原插件的 AND/QUIC/DEST-PORT/PROTOCOL 拦截圈X无法表达，已丢弃。
+host, amdc.m.taobao.com, direct
+host, amdc.wapa.taobao.com, direct
+host-keyword, msgacs, direct
+host, accs.m.taobao.com, direct
+host, im.m.taobao.com, direct
+host, httpdns.alicdn.com, reject
+host, retcode.alicdn.com, reject
+host, baichuan-sdk.alicdn.com, reject
+host, nbsdk-baichuan.alicdn.com, reject
+host-suffix, alicdn.com, direct
+host-suffix, tbcdn.cn, direct
+host-suffix, taobaocdn.com, direct
+host, sns.m.taobao.com, direct
+host, guide-acs.m.taobao.com, direct
+host, acs.m.taobao.com, direct
+host, trade-acs.m.taobao.com, direct
+host, atoken.m.taobao.com, direct
+host, ossgw.alicdn.com, direct
+host, hudong.alicdn.com, direct
+host-suffix, tanx.com, reject
+host, adashx.m.taobao.com, reject
+host, h-adashx.ut.taobao.com, reject
+host, adashbc.ut.taobao.com, reject
+host, adashxgc.ut.taobao.com, reject
+host, mtl.alibaba-inc.com, reject
