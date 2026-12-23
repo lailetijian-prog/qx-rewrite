@@ -8,7 +8,7 @@ var $httpClient = {
   post: function (o, cb) { qxFetch('POST', o, cb); }
 };
 function qxFetch(method, o, cb) {
-  var opts = { url: o.url, method: method, headers: o.headers || {}, timeout: o.timeout || 6000 };
+  var opts = { url: o.url, method: method, headers: o.headers || {} };
   if (o.body !== undefined && o.body !== null) opts.body = o.body;
   $task.fetch(opts).then(function (r) {
     cb(null, { status: r.statusCode, headers: r.headers || {} }, o['binary-mode'] ? r.bodyBytes : r.body);
