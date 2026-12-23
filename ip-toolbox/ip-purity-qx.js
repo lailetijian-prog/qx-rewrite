@@ -8,7 +8,7 @@ var $httpClient = {
   post: function (o, cb) { qxFetch('POST', o, cb); }
 };
 function qxFetch(method, o, cb) {
-  var opts = { url: o.url, method: method, headers: o.headers || {} };
+  var opts = { url: o.url, method: method, headers: o.headers || {}, timeout: o.timeout || 6000 };
   if (o.body !== undefined && o.body !== null) opts.body = o.body;
   $task.fetch(opts).then(function (r) {
     cb(null, { status: r.statusCode, headers: r.headers || {} }, o['binary-mode'] ? r.bodyBytes : r.body);
@@ -166,7 +166,7 @@ function argBool(v) {
 }
 var MODE = String(PRESET_MODE || ARG.mode || '').trim().toLowerCase();
 var CONFIG = {
-    timeoutMs: Math.max(1000, Math.min(30000, (Number(ARG.timeoutSec) || 10) * 1000)),
+    timeoutMs: Math.max(1000, Math.min(30000, (Number(ARG.timeoutSec) || 6) * 1000)),
     debug: argBool(ARG.debugLog),
     targetIP: (typeof ARG.targetIP === 'string') ? ARG.targetIP.trim() : '',
     maskIP: argBool(ARG.maskIP),
@@ -1967,8 +1967,8 @@ function buildExtraInfo(results, ip2usage) {
     return { fields: fields, reasons: reasons };
 }
 
-// 顺序执行其余 6 个站点：Loon 的 $httpClient 同时并发 6 路时偶发 HTTP 0 超时，
-// 逐个跑每个站点再各重试一次，结果更稳。
+// Quantumult X 版：限制为 3 路并发，单站失败不再整轮重试。
+// 旧版 6 站串行且每站重试一次，最坏可超过 2 分钟，容易触发 QX 任务超时。
 function runSequentialSources(ip) {
     var enc = encodeURIComponent(ip);
     var defs = [
@@ -1979,24 +1979,24 @@ function runSequentialSources(ip) {
         { key: 'ping123', name: 'ping123', fn: fetchPing123, url: 'https://ping123.app/?q=' + enc },
         { key: 'ipfinal', name: 'IPFinal', fn: fetchIpfinal, url: 'https://ipfinal.com/ip?q=' + enc }
     ];
-    var results = [];
-    var index = 0;
-    function nextDef() {
-        if (index >= defs.length) return Promise.resolve(results);
-        var d = defs[index++];
-        var tries = 0;
-        function attempt() {
-            return d.fn(ip).catch(function (e) {
-                tries++;
-                if (tries < 2) {
-                    return new Promise(function (res) { setTimeout(res, 700); }).then(attempt);
-                }
-                return sourceFail(d.key, d.name, d.url, e);
-            });
-        }
-        return attempt().then(function (r) { results.push(r); return nextDef(); });
+    var results = new Array(defs.length);
+    var cursor = 0;
+    var workers = Math.min(3, defs.length);
+    function worker() {
+        var index = cursor++;
+        if (index >= defs.length) return Promise.resolve();
+        var d = defs[index];
+        return Promise.resolve().then(function () {
+            return d.fn(ip);
+        }).then(function (r) {
+            results[index] = r;
+        }).catch(function (e) {
+            results[index] = sourceFail(d.key, d.name, d.url, e);
+        }).then(worker);
     }
-    return nextDef();
+    var jobs = [];
+    for (var i = 0; i < workers; i++) jobs.push(worker());
+    return Promise.all(jobs).then(function () { return results; });
 }
 
 /* ------------------------------------------------------------------ */
