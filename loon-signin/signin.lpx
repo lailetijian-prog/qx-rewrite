@@ -1,0 +1,88 @@
+#!name = 签到合集 Loon版
+#!desc = 圈X签到抓取+cron 转 Loon，QX脚本已加兼容层（2026-12-24）
+#!author = lailetijian-prog
+
+[Script]
+http-request ^https:\/\/crmapi\.alittle-group\.cn\/ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/alittle_sign.js,timeout=60,tag=一点点奶茶签到抓取
+http-request ^https:\/\/webapi\.qmai\.cn\/web\/(cmk-center\/sign\/(activityInfo|userSignStatistics|userSignRecordCalendar)|catering\/common\/common-info|mall-apiserver\/integral\/(home\/index|item\/goods(\/detail)?)) script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/linlee/linlee.js,requires-body=true,timeout=60,tag=林里签到抓取
+http-request ^https:\/\/gateway-front-external\.nio\.com\/moat\/2001244\/n\/c\/csd-config\/config script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/NIO.js,timeout=60,tag=蔚来 签到与惊喜商城抓取
+http-request ^https:\/\/app\.nio\.com\/n\/c\/award\/v2\/checkin script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/NIO.js,timeout=60,tag=蔚来 签到与惊喜商城抓取
+http-request ^https:\/\/saas\.laichon\.com\/api\/app\/.* script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/LaiChong.js,timeout=60,tag=莱充 签到与视频任务抓取
+http-request ^https:\/\/gateway\.(sccncdn\.com|starcharge\.com)\/apph5\/.* script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/XXCD.js,timeout=60,tag=星星充电 签到与任务抓取
+http-request ^https:\/\/apigw\.zzgqsh\.com\/mapp\/req\/customer\.(signInList|taskGroup) script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/GQSH.js,timeout=60,tag=锅圈食汇 签到与积分任务抓取
+http-request ^https?:\/\/(?:webapi|qmwebapi)\.qmai\.cn\/web\/.* script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/laoniangjiu.js,timeout=60,tag=老娘舅中式快餐 签到与积分商城抓取
+http-response ^https?:\/\/(?:webapi|qmwebapi)\.qmai\.cn\/web\/account-center\/oauth\/mini-app-login script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/laoniangjiu.js,requires-body=true,timeout=60,tag=老娘舅中式快餐 签到与积分商城抓取
+http-response ^https:\/\/(?:ahzhyy|ahzhyy-xcx)\.ahcce\.com\/(?:api\/+)?recharge-(mini-program\/mt|mobile\/app)\/auth\/(appletLogin|token|appAuth) script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/wxnwhchd.js,requires-body=true,timeout=60,tag=皖小能/芜湖充换电 签到抓取
+http-request ^https:\/\/(?:ahzhyy|ahzhyy-xcx)\.ahcce\.com\/(?:api\/+)?recharge-(mini-program\/mt|mobile\/app)\/ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/wxnwhchd.js,timeout=60,tag=皖小能/芜湖充换电 签到抓取
+http-request ^https:\/\/appapi\.changan-mazda\.com\.cn\/ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/ymxk.js,timeout=60,tag=悦马星空 签到抓取
+http-response ^https:\/\/appapi\.changan-mazda\.com\.cn\/api-auth\/oauth\/mobile\/mobileLogin(?:V2)? script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/ymxk.js,requires-body=true,timeout=60,tag=悦马星空 签到抓取
+http-response ^https:\/\/appapi\.changan-mazda\.com\.cn\/api-auth\/oauth\/current\/user script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/ymxk.js,requires-body=true,timeout=60,tag=悦马星空 签到抓取
+http-response ^https:\/\/appapi\.changan-mazda\.com\.cn\/api-user\/user\/usernameForWxV2 script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/ymxk.js,requires-body=true,timeout=60,tag=悦马星空 签到抓取
+http-request ^https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/member\/getSignInInfo script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js,timeout=60,tag=途虎养车抓取
+http-request ^https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/personalCenter\/getMyAssets script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js,timeout=60,tag=途虎养车抓取
+http-response ^https:\/\/mcsp\.midea\.com\/api\/cms_bff\/mcsp-uc-mvip-bff\/app\/login\/wx\/mini\/getLoginInfo\.do script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/midea.js,requires-body=true,timeout=60,tag=美的服务签到抓取
+http-request ^https:\/\/mcsp\.midea\.com\/api\/ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/midea.js,timeout=60,tag=美的服务签到抓取
+http-request ^https:\/\/mcsp-api\.midea\.com\/api\/ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/midea.js,timeout=60,tag=美的服务签到抓取
+http-request ^https:\/\/passenger\.t3go\.cn\/ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/t3.js,requires-body=true,timeout=60,tag=T3打车 签到与福气任务抓取
+http-response ^https:\/\/passenger\.t3go\.cn\/cua-user-api-c\/api\/passenger\/v1\/wpn\/checkLogin script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/t3.js,requires-body=true,timeout=60,tag=T3打车 签到与福气任务抓取
+http-request ^https:\/\/sgi\.teld\.(?:cn|cc)\/api\/[Ii]nvoke script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/teld.js,timeout=60,tag=特来电签到抓取
+http-request ^https:\/\/m\.pinduoduo\.net\/ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/pdddk.js,timeout=60,tag=拼多多打卡（自动获取 CK）抓取
+http-request ^https:\/\/api\.pinduoduo\.com\/api\/ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/pdddk.js,timeout=60,tag=拼多多打卡（自动获取 CK）抓取
+http-request ^https:\/\/mobile\.yangkeduo\.com\/ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/pdddk.js,timeout=60,tag=拼多多打卡（自动获取 CK）抓取
+http-request ^https:\/\/u6\.y\.qq\.com\/cgi-bin\/musics\.fcg\?(?:[^&]*&)*_webcgikey=GetSignInSummary(?:_[A-Za-z0-9_]+)?(?:&|$) script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/qqmusic.js,requires-body=true,timeout=60,tag=QQ音乐 签到与全部金币任务抓取
+http-request ^https:\/\/fxh\.ftms\.com\.cn\/fxh-bff\/ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/faw-toyota.js,timeout=60,tag=一汽丰田签到抓取
+http-request ^https:\/\/wlhmobile\.crland\.com\.cn\/(?:business\/client\/card\/detail|member\/client\/detail)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/wentiweilaihui_signin.js,timeout=60,tag=签到合集抓取抓取
+http-response ^https:\/\/cloud\.huaruntong\.cn\/web\/online\/.*$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/huaruntong_signin.js,requires-body=true,timeout=60,tag=签到合集抓取抓取
+http-response ^https:\/\/activity\.huaruntong\.cn\/web\/online\/js\/main\.[A-Za-z0-9_-]+\.js$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/huaruntong_signin.js,requires-body=true,timeout=60,tag=签到合集抓取抓取
+http-request ^https:\/\/(?:cloud|activity)\.huaruntong\.cn\/__qx_hrt_capture(?:\?.*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/huaruntong_signin.js,timeout=60,tag=签到合集抓取抓取
+http-request ^https:\/\/api4\.jiankangyouyi\.com\/base-data\/v1\/api\/gadgets\/(?:business-knowledge-challenges|knowledge-challenges\/user-choice)(?:\?[^#]*bizType=160107[^#]*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/huaruntong_999_quiz.js,timeout=60,tag=签到合集抓取抓取
+http-request ^https:\/\/appgw\.huazhu\.com\/game\/(?:sign_header|sign_in)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/huazhu_signin.js,timeout=60,tag=签到合集抓取抓取
+http-request ^https:\/\/hweb-personalcenter\.huazhu\.com\/login\/autoLogin(?:\?.*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/huazhu_signin.js,timeout=60,tag=签到合集抓取抓取
+http-request ^https:\/\/mcs-mimp-web\.sf-express\.com\/mcs-mimp\/(?:ifLogin|commonPost\/~memberNonactivity~(?:integralSignV2Service~(?:getTodaySign|sign)|integralTaskSignPlusService~(?:automaticSignFetchPackage|getUnFetchPointAndDiscount)|integralTaskStrategyService~queryPointTaskAndSignFromES)|commonPost\/~memberIntegral~userInfoService~(?:queryUserInfo|personalInfoNew))(?:\?[^#\s]*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/sfexpress_signin.js,timeout=60,tag=签到合集抓取抓取
+http-request ^https:\/\/mcs-mimp-web\.sf-express\.com\/mcs-mimp\/share\/(?:weChat\/shareGiftReceiveRedirect|app\/shareRedirect)\?[^#\\\s\x00-\x1f\x7f]+$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/sfexpress_signin.js,timeout=60,tag=签到合集抓取抓取
+http-request ^https://weread\.qq\.com/web/ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/weread/weread_cookie_v3.js,requires-body=true,timeout=60,tag=微信读书抓取
+http-response ^https:\/\/bbs-api\.iqoo\.com\/api\/v3\/user\?userId=.*$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/iqoo/iqoo.js,requires-body=true,timeout=60,tag=iQOO社区任务抓取
+http-request ^https:\/\/shop-api\.retail\.mi\.com\/mtop\/mf\/act\/infinite\/(do|done) script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/mishop/mishop.cookie.js?v=1,timeout=60,tag=小米商城签到抓取
+http-request ^https:\/\/superapp-public\.kiwa-tech\.com\/activity\/wxapp\/signin\/(query|querySite|querySwitch|queryFragment|signin) script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/paperclip-3/haidilao.js,timeout=60,tag=海底捞哈啰泡泡玛特抓取抓取
+http-request ^https:\/\/api\.hellobike\.com\/api\?common\.welfare\. script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/paperclip-3/hellobike.js,timeout=60,tag=海底捞哈啰泡泡玛特抓取抓取
+http-response ^https:\/\/popvip\.paquapp\.com\/miniapp\/v2\/(svip_lite\/user_info|wechat_message\/template_info) script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/paperclip-3/ppmt.js,requires-body=true,timeout=60,tag=海底捞哈啰泡泡玛特抓取抓取
+http-request ^https:\/\/shop-api\.retail\.mi\.com\/mtop\/navi\/venue\/batch script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/mi-youpin/milottery.js,requires-body=true,timeout=60,tag=小米抽奖有品抓取抓取
+http-request ^https:\/\/m\.xiaomiyoupin\.com\/mtop\/act\/redPacketSign\/getActInfo script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/mi-youpin/youpin.js,timeout=60,tag=小米抽奖有品抓取抓取
+cron "38 8 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/alittle_sign.js,timeout=60,tag=一点点奶茶签到
+cron "23 7 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/paperclip-3/haidilao.js,timeout=60,tag=海底捞签到
+cron "30 8 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/paperclip-3/hellobike.js,timeout=60,tag=哈啰签到
+cron "0 9 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/paperclip-3/ppmt.js,timeout=60,tag=泡泡玛特签到
+cron "5 9 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/mi-youpin/youpin.js,timeout=60,tag=小米有品签到
+cron "30 8 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/mi-youpin/milottery.js,timeout=60,tag=小米抽奖签到
+cron "55 4 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/iqoo/iqoo.js,timeout=60,tag=iQOO社区任务
+cron "15 8 * * *" script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/mishop/mishop.js,timeout=60,tag=小米商城签到
+cron "0 10 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/linlee/linlee.js,timeout=60,tag=林里签到
+cron "17 7 * * *" script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js,timeout=60,tag=途虎养车
+cron "0 8 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/faw-toyota.js,timeout=60,tag=一汽丰田签到
+cron "40 8 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/NIO.js,timeout=60,tag=蔚来签到与惊喜商城
+cron "45 8 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/LaiChong.js,timeout=60,tag=莱充签到视频与分享
+cron "50 8 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/XXCD.js,timeout=60,tag=星星充电签到与任务
+cron "20 8 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/GQSH.js,timeout=60,tag=锅圈签到与积分任务
+cron "10 0,2,4,6,8,10,12,14,16,18,20,22 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/laoniangjiu.js,timeout=60,tag=老娘舅中式快餐签到
+cron "35 8 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/wxnwhchd.js,timeout=60,tag=皖小能与芜湖充换电每日签到
+cron "30 8 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/ymxk.js,timeout=60,tag=悦马星空签到
+cron "10 9 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/midea.js,timeout=60,tag=美的服务签到
+cron "18 9 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/t3.js,timeout=60,tag=T3打车签到与福气任务
+cron "25 8 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/teld.js,timeout=60,tag=特来电签到与CK刷新
+cron "30 8 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/meituan-coupon.js,timeout=60,tag=美团每日领券
+cron "18 8 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/93567-pdddk.js,timeout=60,tag=拼多多打卡
+cron "30 9 * * *" script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/unicom/unicom.js,timeout=60,tag=中国联通签到
+cron "0,5,10,15,20,25,30,35,40,45,50,55 * * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/81766-qqmusic.js,timeout=60,tag=QQ音乐全部任务
+cron "15 7-23/1 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/kuwo/kuwotask.js,timeout=60,tag=酷我音乐签到
+cron "5 9,13,17,21,23 * * *" script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/netease/netease.js,timeout=60,tag=网易云签到
+cron "15 7 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/huaruntong_signin.js,timeout=60,tag=华润通签到
+cron "10 9 * * *" script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/amap/amap.js,timeout=60,tag=高德地图签到
+cron "5 9 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/huazhu_signin.js,timeout=60,tag=华住会签到
+cron "35 8 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/sfexpress_signin.js,timeout=60,tag=顺丰速运签到
+cron "15 8 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/weread/weread_checkin_v3.js,timeout=60,tag=微信读书
+cron "15 12 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/weread/weread_checkin_v3.js,timeout=60,tag=微信读书午间
+cron "15 20 * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/weread/weread_checkin_v3.js,timeout=60,tag=微信读书晚间
+cron "7 * * * *" script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-signin/scripts/weread_renew_v3.js,timeout=60,tag=微信读书续期
+
+[Mitm]
+hostname = crmapi.alittle-group.cn, webapi.qmai.cn, app.nio.com, gateway-front-external.nio.com, saas.laichon.com, gateway.starcharge.com, gateway.sccncdn.com, apigw.zzgqsh.com, qmwebapi.qmai.cn, ahzhyy-xcx.ahcce.com, ahzhyy.ahcce.com, appapi.changan-mazda.com.cn, cl-gateway.tuhu.cn, api.tuhu.cn, mkt-gateway.tuhu.cn, mcsp.midea.com, mcsp-api.midea.com, passenger.t3go.cn, sgi.teld.cn, sgi.teld.cc, m.pinduoduo.net, api.pinduoduo.com, mobile.yangkeduo.com, u6.y.qq.com, fxh.ftms.com.cn, wlhmobile.crland.com.cn, mid.huaruntong.cn, cloud.huaruntong.cn, activity.huaruntong.cn, api4.jiankangyouyi.com, appgw.huazhu.com, hweb-personalcenter.huazhu.com, mcs-mimp-web.sf-express.com, weread.qq.com, bbs-api.iqoo.com, shop-api.retail.mi.com, superapp-public.kiwa-tech.com, api.hellobike.com, popvip.paquapp.com, m.xiaomiyoupin.com
