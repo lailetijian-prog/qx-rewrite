@@ -1,0 +1,136 @@
+#!name = 圈X工具重写 Loon版
+#!desc = 工具类圈X重写转换（Siri/SubStore/BoxJs等），每项有开关
+#!author = lailetijian-prog
+#!date = 2026-12-24
+
+[Argument]
+en28 = switch,true,tag=更改siri
+en30 = switch,true,tag=apple tv
+en31 = switch,false,tag=b站cookie
+en32 = switch,false,tag=cookie
+en37 = switch,false,tag=天气
+en73 = switch,true,tag=Sub-Store
+en75 = switch,true,tag=boxjs
+en95 = switch,false,tag=Safari超级搜索功能增强@ddgksf2013
+en96 = switch,false,tag=Google人机功能增强@NobyDa
+
+[Rule]
+DOMAIN,weather-analytics-events.apple.com,REJECT,enable={en37}
+DOMAIN-SUFFIX,tthr.apple.com,REJECT,enable={en37}
+DOMAIN,tether.edge.apple,REJECT,enable={en37}
+
+[Rewrite]
+^https:\/\/duckduckgo.com\/\?q=yd\+([^&]+).+ 302 http://dict.youdao.com/search?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+yd.+ 302 http://dict.youdao.com/search?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=trc\+([^&]+).+ 302 https://translate.google.com/#view=home&op=translate&sl=auto&tl=zh-CN&text=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+trc.+ 302 https://translate.google.com/#view=home&op=translate&sl=auto&tl=zh-CN&text=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=tre\+([^&]+).+ 302 https://translate.google.com/#view=home&op=translate&sl=auto&tl=en&text=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+tre.+ 302 https://translate.google.com/#view=home&op=translate&sl=auto&tl=en&text=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=trj\+([^&]+).+ 302 https://translate.google.com/#view=home&op=translate&sl=auto&tl=ja&text=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+trj.+ 302 https://translate.google.com/#view=home&op=translate&sl=auto&tl=ja&text=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=tt\+([^&]+).+ 302 https://so.toutiao.com/search?keyword=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+tt.+ 302 https://so.toutiao.com/search?keyword=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=db\+([^&]+).+ 302 https://m.douban.com/search?query=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+db.+ 302 https://m.douban.com/search?query=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=zh\+([^&]+).+ 302 http://www.zhihu.com/search?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+zh.+ 302 http://www.zhihu.com/search?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=wb\+([^&]+).+ 302 https://s.weibo.com/weibo/$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+wb.+ 302 https://s.weibo.com/weibo/$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=wx\+([^&]+).+ 302 https://weixin.sogou.com/weixinwap?query=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+wx.+ 302 https://weixin.sogou.com/weixinwap?query=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=up\+([^&]+).+ 302 https://unsplash.com/s/photos/$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+up.+ 302 https://unsplash.com/s/photos/$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=sspai\+([^&]+).+ 302 https://sspai.com/search/post/$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+sspai.+ 302 https://sspai.com/search/post/$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=ssp\+([^&]+).+ 302 https://www.google.com/search?as_q=$1&as_sitesearch=sspai.com enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+ssp.+ 302 https://www.google.com/search?as_q=$1&as_sitesearch=sspai.com enable={en95}
+^https:\/\/duckduckgo.com\/\?q=tw\+([^&]+).+ 302 https://twitter.com/search?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+tw.+ 302 https://twitter.com/search?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=gh\+([^&]+).+ 302 https://github.com/search?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+gh.+ 302 https://github.com/search?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=gu\+([^&]+).+ 302 https://github.com/search?q=$1&type=users enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+gu.+ 302 https://github.com/search?q=$1&type=users enable={en95}
+^https:\/\/duckduckgo.com\/\?q=gc\+([^&]+).+ 302 https://github.com/search?o=desc&q=$1&s=indexed&type=Code enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+gc.+ 302 https://github.com/search?o=desc&q=$1&s=indexed&type=Code enable={en95}
+^https:\/\/duckduckgo.com\/\?q=so\+([^&]+).+ 302 https://stackoverflow.com/search?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+so.+ 302 https://stackoverflow.com/search?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=se\+([^&]+).+ 302 https://stackexchange.com/search?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+se.+ 302 https://stackexchange.com/search?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=wa\+([^&]+).+ 302 https://www.wolframalpha.com/input/?i=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+wa.+ 302 https://www.wolframalpha.com/input/?i=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=rd\+([^&]+).+ 302 https://www.reddit.com/search?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+rd.+ 302 https://www.reddit.com/search?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=zdm\+([^&]+).+ 302 https://search.m.smzdm.com/?v=b&s=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+zdm.+ 302 https://search.m.smzdm.com/?v=b&s=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=jd\+([^&]+).+ 302 openapp.jdmobile://virtual?params={"des":"productList","keyWord":"$1","from":"search","category":"jump"} enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+jd.+ 302 openapp.jdmobile://virtual?params={"des":"productList","keyWord":"$1","from":"search","category":"jump"} enable={en95}
+^https:\/\/duckduckgo.com\/\?q=tb\+([^&]+).+ 302 taobao://s.taobao.com?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+tb.+ 302 taobao://s.taobao.com?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=yt\+([^&]+).+ 302 https://www.youtube.com/results?search_query=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+yt.+ 302 https://www.youtube.com/results?search_query=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=bli\+([^&]+).+ 302 https://m.bilibili.com/search?keyword=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+bli.+ 302 https://m.bilibili.com/search?keyword=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=gd\+([^&]+).+ 302 https://www.google.com/search?q=%22Google+Drive%22+$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+gd.+ 302 https://www.google.com/search?q=%22Google+Drive%22+$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=tgd\+([^&]+).+ 302 https://t.me/s/gdurl?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+tgd.+ 302 https://t.me/s/gdurl?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=ph\+([^&]+).+ 302 https://cn.pornhub.com/video/search?search=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+ph.+ 302 https://cn.pornhub.com/video/search?search=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=af\+([^&]+).+ 302 https://www.acfun.cn/search?keyword=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+af.+ 302 https://www.acfun.cn/search?keyword=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=ys\+([^&]+).+ 302 https://soupian.icu/search?key=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+ys.+ 302 https://soupian.icu/search?key=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=cn&.+ 302 https://itunes.apple.com/WebObjects/MZStore.woa/wa/resetAndRedirect?dsf=143465&mt=8&url=/WebObjects/MZStore.woa/wa/viewSoftware?mt=8&id=1108187390&cc=cn&urlDesc= enable={en95}
+^https:\/\/duckduckgo.com\/\?q=hk&.+ 302 https://itunes.apple.com/WebObjects/MZStore.woa/wa/resetAndRedirect?dsf=143463&mt=8&url=/WebObjects/MZStore.woa/wa/viewSoftware?mt=8&id=1108187390&cc=hk&urlDesc= enable={en95}
+^https:\/\/duckduckgo.com\/\?q=tw&.+ 302 https://itunes.apple.com/WebObjects/MZStore.woa/wa/resetAndRedirect?dsf=143470&mt=8&url=/WebObjects/MZStore.woa/wa/viewSoftware?mt=8&id=1108187390&cc=tw&urlDesc= enable={en95}
+^https:\/\/duckduckgo.com\/\?q=us&.+ 302 https://itunes.apple.com/WebObjects/MZStore.woa/wa/resetAndRedirect?dsf=143441&mt=8&url=/WebObjects/MZStore.woa/wa/viewSoftware?mt=8&id=1108187390&cc=us&urlDesc= enable={en95}
+^https:\/\/duckduckgo.com\/\?q=jp&.+ 302 https://itunes.apple.com/WebObjects/MZStore.woa/wa/resetAndRedirect?dsf=143462&mt=8&url=/WebObjects/MZStore.woa/wa/viewSoftware?mt=8&id=1108187390&cc=jp&urlDesc= enable={en95}
+^https:\/\/duckduckgo.com\/\?q=kr&.+ 302 https://itunes.apple.com/WebObjects/MZStore.woa/wa/resetAndRedirect?dsf=143466&mt=8&url=/WebObjects/MZStore.woa/wa/viewSoftware?mt=8&id=1108187390&cc=kr&urlDesc= enable={en95}
+^https:\/\/duckduckgo.com\/\?q=tr&.+ 302 https://itunes.apple.com/WebObjects/MZStore.woa/wa/resetAndRedirect?dsf=143480&mt=8&url=/WebObjects/MZStore.woa/wa/viewSoftware?mt=8&id=1108187390&cc=tr&urlDesc= enable={en95}
+^https:\/\/duckduckgo.com\/\?q=sg&.+ 302 https://itunes.apple.com/WebObjects/MZStore.woa/wa/resetAndRedirect?dsf=143464&mt=8&url=/WebObjects/MZStore.woa/wa/viewSoftware?mt=8&id=1108187390&cc=tr&urlDesc= enable={en95}
+^https:\/\/duckduckgo.com\/\?q=bd\+([^&]+).+ 302 https://www.baidu.com/s?wd=$1%20-adclear enable={en95}
+^https:\/\/duckduckgo.com\/\?q=((.(?!bd))+)\+bd.+ 302 https://www.baidu.com/s?wd=$1%20-adclear enable={en95}
+^https:\/\/duckduckgo.com\/\?q=wk\+([^&]+).+ 302 https://zh.wikipedia.org/wiki/$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+wk.+ 302 https://zh.wikipedia.org/wiki/$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=wz\+([^&]+).+ 302 https://www.wuzhuiso.com/s?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+wz.+ 302 https://www.wuzhuiso.com/s?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=yh\+([^&]+).+ 302 https://greasyfork.org/zh-CN/scripts?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+yh.+ 302 https://greasyfork.org/zh-CN/scripts?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=gi\+([^&]+).+ 302 https://www.google.com/search?&tbm=isch&q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+gi.+ 302 https://www.google.com/search?&tbm=isch&q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=by\+([^&]+).+ 302 https://www.bing.com/search?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+by.+ 302 https://www.bing.com/search?q=$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=ios\+([^&]+).+ 302 https://www.qimai.cn/search/index/search/$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^+]+)\+ios.+ 302 https://www.qimai.cn/search/index/search/$1 enable={en95}
+^https:\/\/duckduckgo.com\/\?q=([^&]+).+ 302 https://www.google.com/search?q=$1 enable={en95}
+
+[Script]
+http-request ^https:\/\/prod-yabuli\.qianwen\.com\/v1\/sessions\/(?:[\w-]+\/)?responses(?:\?.*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/siri-llm/dist/SiriLLM.request.js,requires-body=true,timeout=60,tag=更改siri,enable={en28}
+http-request ^https:\/\/oauth2-open\.qianwen\.com\/gateway\/oauth2\/me(?:\?.*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/siri-llm/dist/SiriLLM.account.js,timeout=60,tag=更改siri,enable={en28}
+http-request ^https:\/\/yabuli-sh-prod\.oss-cn-shanghai\.aliyuncs\.com\/yabuli\/image-generation\/prod\/final\/siri-llm\/[0-9a-f]+\.(?:png|jpg|webp)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/siri-llm/dist/SiriLLM.image.js,timeout=60,tag=更改siri,enable={en28}
+http-request ^https:\/\/oauth2-open\.qianwen\.com(?:\/gateway\/oauth\/banned(?:\?.*)?|\/siri-llm\/.*)$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/siri-llm/dist/SiriLLM.web.js,requires-body=true,timeout=60,tag=更改siri,enable={en28}
+http-request ^https:\/\/nsringo\.github\.io\/api\/(?:get|set|delete)(?:\?.*)?$ script-path=https://github.com/NSNanoCat/PreferencePanes/releases/download/v1.3.1/api.js,timeout=60,tag=apple tv,enable={en30}
+http-request ^https:\/\/nsringo\.github\.io\/api\/TVKit(?:\?.*)?$ script-path=https://github.com/NSRingo/TVKit/releases/download/v4.0.0/iRingo.TVKit.PreferencePanes.json,timeout=60,tag=apple tv,enable={en30}
+http-request ^https?:\/\/uts-api\.itunes\.apple\.com\/uts\/(v1|v2|v3)\/ script-path=https://github.com/NSRingo/TVKit/releases/download/v4.0.0/request.bundle.js,requires-body=true,timeout=60,tag=apple tv,enable={en30}
+http-response ^https?:\/\/uts-api\.itunes\.apple\.com\/uts\/(v1|v2|v3)\/ script-path=https://github.com/NSRingo/TVKit/releases/download/v4.0.0/response.bundle.js,requires-body=true,binary-body-mode=true,timeout=60,tag=apple tv,enable={en30}
+http-request ^https?:\/\/umc-tempo-api\.apple\.com\/(v1|v2|v3)\/ script-path=https://github.com/NSRingo/TVKit/releases/download/v4.0.0/request.bundle.js,requires-body=true,timeout=60,tag=apple tv,enable={en30}
+http-request ^https:\/\/(m|api|www)\.bilibili\.com\/ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/b22a6f0b-bilibiliCoins.js,timeout=60,tag=b站cookie,enable={en31}
+http-request ^https:\/\/interface3\.music\.163\.com\/x?eapi\/new\/yunbei\/task\/list\/all script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/netease/netease.js,timeout=60,tag=cookie,enable={en32}
+http-response ^https:\/\/m5(-zb)?\.amap\.com\/ws\/yuece\/openapi\/activity\/current\/query script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/amap/amap.js,requires-body=true,timeout=60,tag=cookie,enable={en32}
+http-request ^https:\/\/m5(-zb)?\.amap\.com\/ws\/(vip\/marketing-center\/member-card|user\/mileage\/signin\/calendar|member\/growth-value\/auto\/receive) script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/amap/amap.js,requires-body=true,timeout=60,tag=cookie,enable={en32}
+http-request ^https:\/\/(m\.client|loginxhm|loginxx)\.10010\.com\/mobileService\/(onLine|radomLogin)\.htm script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/unicom/unicom.js,requires-body=true,timeout=60,tag=cookie,enable={en32}
+http-response ^https:\/\/(m\.client|loginxhm|loginxx)\.10010\.com\/mobileService\/(onLine|radomLogin)\.htm script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/unicom/unicom.js,requires-body=true,timeout=60,tag=cookie,enable={en32}
+http-request ^https:\/\/m\.client\.10010\.com\/mobileserviceimportant\/home\/queryUserInfoSeven script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/unicom/unicom.js,timeout=60,tag=cookie,enable={en32}
+http-response ^https?:\/\/weatherkit\.apple\.com\/api\/v1\/availability\/ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/weatherkit/response.bundle.js?v=fix2,requires-body=true,binary-body-mode=true,timeout=60,tag=天气,enable={en37}
+http-request ^https?:\/\/weatherkit\.apple\.com\/api\/v1\/airQualityScale\/ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/weatherkit/request.bundle.js?v=fix2,timeout=60,tag=天气,enable={en37}
+http-request ^https?:\/\/weatherkit\.apple\.com\/api\/v1\/weatherAlerts\?[^#]*&ids=[^&#]*-[0-9]{9}(?:&|$) script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/weatherkit/request.bundle.js?v=fix2,timeout=60,tag=天气,enable={en37}
+http-request ^https?:\/\/weatherkit\.apple\.com\/api\/v1\/weatherAlerts\?[^#]*&ids=-?[0-9]+(?:\.[0-9]+)?,-?[0-9]+(?:\.[0-9]+)?(?:&|$) script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/weatherkit/request.bundle.js?v=fix2,timeout=60,tag=天气,enable={en37}
+http-response ^https?:\/\/weatherkit\.apple\.com\/api\/v2\/weather\/ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/weatherkit/response.bundle.js?v=fix2,requires-body=true,binary-body-mode=true,timeout=60,tag=天气,enable={en37}
+http-response ^https?:\/\/weatherkit\.apple\.com\/api\/v3\/weather\/ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/weatherkit/response.bundle.js?v=fix2,requires-body=true,binary-body-mode=true,timeout=60,tag=天气,enable={en37}
+http-request ^https?:\/\/sub\.store\/((download)|api\/(preview|sync|(utils\/node-info))) script-path=https://github.com/sub-store-org/Sub-Store/releases/latest/download/sub-store-1.min.js,requires-body=true,timeout=60,tag=Sub-Store,enable={en73}
+http-request ^https?:\/\/sub\.store script-path=https://github.com/sub-store-org/Sub-Store/releases/latest/download/sub-store-0.min.js,requires-body=true,timeout=60,tag=Sub-Store,enable={en73}
+http-request ^https?:\/\/(.+\.)?boxjs\.(com|net) script-path=https://raw.githubusercontent.com/chavyleung/scripts/master/box/chavy.boxjs.js,requires-body=true,timeout=60,tag=boxjs,enable={en75}
+http-response ^https:\/\/www\.google\.com(?:\.[a-z]+|)\/(?:search\?(?:|.+?&)q=|$) script-path=https://raw.githubusercontent.com/NobyDa/Script/master/Surge/JS/Google_CAPTCHA.js,requires-body=true,timeout=60,tag=Google人机功能增强@NobyDa,enable={en96}
+
+[Mitm]
+hostname = prod-yabuli.qianwen.com, oauth2-open.qianwen.com, yabuli-sh-prod.oss-cn-shanghai.aliyuncs.com, uts-api.itunes.apple.com, umc-tempo-api.apple.com, play-cdn.itunes.apple.com, play-edge-cdn.itunes.apple.com, nsringo.github.io, m.bilibili.com, api.bilibili.com, www.bilibili.com, interface3.music.163.com, m5.amap.com, m5-zb.amap.com, m.client.10010.com, loginxhm.10010.com, loginxx.10010.com, weatherkit.apple.com, sub.store, boxjs.com, boxjs.net, *.boxjs.com, *.boxjs.net, duckduckgo.com
