@@ -1,0 +1,219 @@
+#!name = 圈X媒体重写A Loon版
+#!desc = YouTube/Spotify/X等，每项有开关
+#!author = lailetijian-prog
+#!date = 2026-12-24
+
+[Argument]
+en2 = switch,true,tag=YouTube增强
+en15 = switch,false,tag=Spotify
+en20 = switch,true,tag=XClean X 网页净化与自动翻译
+en24 = switch,true,tag=Hey News！
+en29 = switch,true,tag=18av
+en33 = switch,true,tag=推特翻译
+en36 = switch,false,tag=YouTube
+en38 = switch,true,tag=谷歌音乐歌词
+en41 = switch,false,tag=酷狗音乐@奶思
+en42 = switch,true,tag=酷我音乐@奶思
+en49 = switch,true,tag=抖音@奶思
+en53 = switch,true,tag=人人视频@奶思
+en55 = switch,false,tag=QQ音乐@奶思
+
+[Rule]
+DOMAIN,adserviceretry.kugou.com,REJECT,enable={en41}
+DOMAIN,ads.service.kugou.com,REJECT,enable={en41}
+DOMAIN,adsfile.bssdlbig.kugou.com,REJECT,enable={en41}
+DOMAIN,g.koowo.com,REJECT,enable={en41}
+DOMAIN,kgmobilestat.kugou.com,REJECT,enable={en41}
+DOMAIN,kgmobilestatbak.kugou.com,REJECT,enable={en41}
+DOMAIN,mobilelog.kugou.com,REJECT,enable={en41}
+DOMAIN,pgdt.gtimg.com,REJECT,enable={en41}
+DOMAIN,adsmind.gdtimg.com,REJECT,enable={en41}
+DOMAIN-KEYWORD,searchrecommend.kugou.com,REJECT,enable={en41}
+DOMAIN-KEYWORD,nbcollectretry.kugou.com,REJECT,enable={en41}
+DOMAIN-KEYWORD,rtmretry.kugou.com,REJECT,enable={en41}
+DOMAIN-KEYWORD,rt-m.kugou.com,REJECT,enable={en41}
+DOMAIN-KEYWORD,nbcollect.kugou.com,REJECT,enable={en41}
+DOMAIN-KEYWORD,c1img.ali.kugou.com,REJECT,enable={en41}
+DOMAIN-KEYWORD,kgstaticdlbssdlbig.tx.kugou.com,REJECT,enable={en41}
+DOMAIN-KEYWORD,adsfilebssdlbig.ali.kugou.com,REJECT,enable={en41}
+DOMAIN-KEYWORD,splashimgbssdl.yun.kugou.com,REJECT,enable={en41}
+DOMAIN-KEYWORD,adservice.kugou.com,REJECT,enable={en41}
+DOMAIN-KEYWORD,kgipadstat.kugou.com,REJECT,enable={en41}
+DOMAIN-KEYWORD,kgipadstatbak.kugou.com,REJECT,enable={en41}
+DOMAIN-KEYWORD,logwebs.kugou.com,REJECT,enable={en41}
+DOMAIN-KEYWORD,tracker.kugou.com,REJECT,enable={en41}
+DOMAIN-KEYWORD,trackercdnbj.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,oth.eve.mdt.qq.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,channel.fanxing.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,d.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,downmobile.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,gad.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,game.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,gamebox.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,gcapi.sy.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,gg.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,install.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,install2.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,minidcsc.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,mo.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,msg.mobile.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,mvads.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,p.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,push.mobile.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,rtmonitor.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,sdn.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,song.fanxing.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,update.mobile.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,youxi.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,adserviceretry.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,ads.service.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,adsfile.bssdlbig.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,log.stat.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,log.web.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,kgmobilestat.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,kgmobilestatbak.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,mobilelog.kugou.com,REJECT,enable={en41}
+DOMAIN-SUFFIX,ad.kugou.com,REJECT,enable={en41}
+DOMAIN,mobilead.kuwo.cn,REJECT,enable={en42}
+DOMAIN,rich.kuwo.cn,REJECT,enable={en42}
+DOMAIN-KEYWORD,rich.kuwo.cn,REJECT,enable={en42}
+DOMAIN-KEYWORD,mobilead.kuwo.cn,REJECT,enable={en42}
+DOMAIN-SUFFIX,c.kuwo.cn,REJECT,enable={en42}
+DOMAIN-SUFFIX,deliver.kuwo.cn,REJECT,enable={en42}
+DOMAIN-SUFFIX,game.kuwo.cn,REJECT,enable={en42}
+DOMAIN-SUFFIX,kuwoyy.com,REJECT,enable={en42}
+DOMAIN-SUFFIX,kwmsg.kuwo.cn,REJECT,enable={en42}
+DOMAIN-SUFFIX,msclick2.kuwo.cn,REJECT,enable={en42}
+DOMAIN-SUFFIX,msphoneclick.kuwo.cn,REJECT,enable={en42}
+DOMAIN-SUFFIX,updatepage.kuwo.cn,REJECT,enable={en42}
+DOMAIN-SUFFIX,wa.kuwo.cn,REJECT,enable={en42}
+DOMAIN-SUFFIX,webstat.kuwo.cn,REJECT,enable={en42}
+DOMAIN-SUFFIX,mobilead.kuwo.cn,REJECT,enable={en42}
+DOMAIN-SUFFIX,rich.kuwo.cn,REJECT,enable={en42}
+DOMAIN-SUFFIX,ad.kuwo.cn,REJECT,enable={en42}
+DOMAIN-KEYWORD,bds.snssdk.com,REJECT,enable={en49}
+DOMAIN-KEYWORD,p3.pstatp.com,REJECT,enable={en49}
+DOMAIN-SUFFIX,ad.rr.tv,REJECT,enable={en53}
+DOMAIN-SUFFIX,ebp.renren.com,REJECT,enable={en53}
+DOMAIN-SUFFIX,jebe.renren.com,REJECT,enable={en53}
+DOMAIN-SUFFIX,bolt.jebe.renren.com,REJECT,enable={en53}
+DOMAIN-SUFFIX,cupid.jebe.renren.com,REJECT,enable={en53}
+DOMAIN-SUFFIX,shaft.jebe.renren.com,REJECT,enable={en53}
+DOMAIN-SUFFIX,xray.jebe.renren.com,REJECT,enable={en53}
+DOMAIN,adstats.tencentmusic.com,REJECT,enable={en55}
+DOMAIN,ad.tencentmusic.com,REJECT,enable={en55}
+DOMAIN,adcdn.tencentmusic.com,REJECT,enable={en55}
+DOMAIN,adcdn6.tencentmusic.com,REJECT,enable={en55}
+DOMAIN,adexpo.tencentmusic.com,REJECT,enable={en55}
+DOMAIN,adclick.tencentmusic.com,REJECT,enable={en55}
+DOMAIN,otheve.beacon.qq.com,REJECT,enable={en55}
+DOMAIN,monitor.music.qq.com,REJECT,enable={en55}
+DOMAIN,stat.y.qq.com,REJECT,enable={en55}
+DOMAIN,tmead.y.qq.com,REJECT,enable={en55}
+DOMAIN,oth.str.mdt.qq.com,REJECT,enable={en55}
+DOMAIN,h.trace.qq.com,REJECT,enable={en55}
+DOMAIN,sdk.e.qq.com,REJECT,enable={en55}
+DOMAIN,p.l.qq.com,REJECT,enable={en55}
+DOMAIN,us.l.qq.com,REJECT,enable={en55}
+DOMAIN,tangram.e.qq.com,REJECT,enable={en55}
+DOMAIN,tmeadbak.y.qq.com,REJECT,enable={en55}
+DOMAIN-SUFFIX,imtmp.net,REJECT,enable={en55}
+DOMAIN,tmeadcomm.y.qq.com,REJECT,enable={en55}
+DOMAIN-SUFFIX,rqd.qq.com,REJECT,enable={en55}
+DOMAIN-SUFFIX,wup.imtt.qq.com,REJECT,enable={en55}
+DOMAIN-SUFFIX,gdt.qq.com,REJECT,enable={en55}
+DOMAIN-SUFFIX,android.rqd.qq.com,REJECT,enable={en55}
+DOMAIN-SUFFIX,e.qq.com,REJECT,enable={en55}
+DOMAIN-SUFFIX,beacon.qq.com,REJECT,enable={en55}
+DOMAIN-SUFFIX,v.gdt.qq.com,REJECT,enable={en55}
+DOMAIN,amsweb-cdn-gz-1258344696.file.myqcloud.com,REJECT,enable={en55}
+DOMAIN,wallpaper-1258344696.file.myqcloud.com,REJECT,enable={en55}
+DOMAIN,xs.gdt.qq.com,REJECT,enable={en55}
+
+[Rewrite]
+^https?:\/\/[\w-]+\.googlevideo\.com\/(?!dclk_video_ads).+?&ctier=L(&.+?),ctier,(.+) 302 https://$1$2$3 enable={en2}
+^https?:\/\/[\w-]+\.googlevideo\.com\/(?!(dclk_video_ads|videoplayback\?|initplayback(?:\?|$))).+[?&]oad(?:=|&|$) - reject-200 enable={en2}
+^https?:\/\/(www|s)\.youtube\.com\/api\/stats\/ads - reject-200 enable={en2}
+^https?:\/\/(www|s)\.youtube\.com\/(pagead|ptracking) - reject-200 enable={en2}
+^https?:\/\/s\.youtube\.com\/api\/stats\/qoe\?adcontext - reject-200 enable={en2}
+^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/player\/ad_break(?:\?.*)?$ - reject-200 enable={en2}
+^https:\/\/(spclient\.wg|.*-spclient)\.spotify\.com(:443)?\/pendragon - reject enable={en15}
+^https:\/\/.*-spclient\.spotify\.com(:443)?\/pam-view-service\/ - reject enable={en15}
+^https:\/\/.*37i9dQZF1EYkqdzj48dyYq - reject enable={en15}
+^https:\/\/(.*-spclient\.spotify\.com(:443)?|spclient\.wg\.spotify\.com)\/gabo-receiver-service - reject-200 enable={en15}
+^https?:\/\/(?:(?:[^\/:]+\.)?iadsdk\.apple\.com|iadcontent\.apple\.com|iadmoo\.apple\.com|iadworkbench\.apple\.com|(?:[^\/:]+\.)?iad\.apple\.com|(?:[^\/:]+\.)?iad-apple\.com|(?:[^\/:]+\.)?advp\.apple\.com|(?:[^\/:]+\.)?qwapi\.com|qwapi\.apple\.com|banners\.itunes\.apple\.com)(?::\d+)?\/ - reject enable={en24}
+^https?:\/\/[\w-]+\.googlevideo\.com\/(?!dclk_video_ads).+?&ctier=L(&.+?),ctier,(.+) 302 https://$1$2$3 enable={en36}
+^https?:\/\/[\w-]+\.googlevideo\.com\/(?!(dclk_video_ads|videoplayback\?|initplayback(?:\?|$))).+[?&]oad(?:=|&|$) - reject-200 enable={en36}
+^https?:\/\/(www|s)\.youtube\.com\/api\/stats\/ads - reject-200 enable={en36}
+^https?:\/\/(www|s)\.youtube\.com\/(pagead|ptracking) - reject-200 enable={en36}
+^https?:\/\/s\.youtube\.com\/api\/stats\/qoe\?adcontext - reject-200 enable={en36}
+^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/player\/ad_break(?:\?.*)?$ - reject-200 enable={en36}
+https:\/\/this-is-an-example\.com\/example\/ - reject-dict enable={en41}
+^https?:\/\/audiobookpay\.kuwo\.cn\/a\.p\?op=get_advertright_endtime - reject-dict enable={en42}
+https:\/\/this-is-an-example\.com\/example\/ - reject-dict enable={en49}
+^https?:\/\/api\.rr\.tv\/.*?Version - reject enable={en53}
+https://api.rr.tv/storage/business/rootName/app/homePage\?dataType=JSON - reject-dict enable={en53}
+^https?:\/\/us\.l\.qq\.com\/exapp - reject enable={en55}
+^https?:\/\/y\.gtimg\.cn\/music\/common\/upload\/t_splash_info\/ - reject enable={en55}
+^https?:\/\/.+?\/music\/common\/upload\/t_splash_info\/ - reject enable={en55}
+^https?:\/\/y\.gtimg\.cn\/music\/common\/\/upload\/kg_ad/.*?\d{4}\.jpg - reject-img enable={en55}
+^https?:\/\/y\.gtimg\.cn\/music\/common\/upload\/targeted_ads - reject-img enable={en55}
+^https?:\/\/((25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)\/music\/common\/upload\/t_splash_info\/ - reject enable={en55}
+
+[Script]
+http-request ^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/log_event(?:\?.*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/02d808a3-yt-auto-header-v2.js,timeout=60,tag=YouTube增强,enable={en2}
+http-request ^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/player(?:\?.*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/6974ad50-yt-auto-request-v2.js,requires-body=true,timeout=60,tag=YouTube增强,enable={en2}
+http-request ^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback(?:\?.*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/6974ad50-yt-auto-request-v2.js,requires-body=true,timeout=60,tag=YouTube增强,enable={en2}
+http-request ^https?:\/\/[\w-]+\.googlevideo\.com\/videoplayback(?:\?.*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/6974ad50-yt-auto-request-v2.js,requires-body=true,timeout=60,tag=YouTube增强,enable={en2}
+http-response ^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(navigation\/resolve_url|browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|offline\/get_download_action|get_watch|config|log_event)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/4771bcff-yt-auto-response-v2.js,requires-body=true,binary-body-mode=true,timeout=60,tag=YouTube增强,enable={en2}
+http-response ^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback(?:\?.*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/4771bcff-yt-auto-response-v2.js,requires-body=true,binary-body-mode=true,timeout=60,tag=YouTube增强,enable={en2}
+http-request ^https?:\/\/(www|m)\.youtube\.com\/api\/timedtext(\?.*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/3dd060e5-force_translate_request.js,timeout=60,tag=YouTube增强,enable={en2}
+http-response ^https?:\/\/(www|m)\.youtube\.com\/api\/timedtext(?=\?)(?=.*subtype=Translate)(?=.*[?&]lang=en(?:[-_][^&]*)?(?:&|$)).*$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/e8a607f7-Translate.response.youtube-fix-v51-en.bundle.js#Type=Translate&Types=Translate&AutoCC=true&Position=Forward&Vendor=Google&ShowOnly=false&Languages%5B0%5D=AUTO&Languages%5B1%5D=ZH-HANS&LogLevel=WARN&Engine=auto,requires-body=true,binary-body-mode=true,timeout=60,tag=YouTube增强,enable={en2}
+http-response ^https?:\/\/(www|m)\.youtube\.com\/api\/timedtext(?=\?)(?=.*subtype=Translate)(?=.*[?&]lang=(?:ja|ko)(?:[-_][^&]*)?(?:&|$)).*$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/3cf2a0d7-Translate.response.youtube-fix-v51-cjk.bundle.js#Type=Translate&Types=Translate&AutoCC=true&Position=Forward&Vendor=Google&ShowOnly=false&Languages%5B0%5D=AUTO&Languages%5B1%5D=ZH-HANS&LogLevel=WARN&Engine=auto,requires-body=true,binary-body-mode=true,timeout=60,tag=YouTube增强,enable={en2}
+http-response ^https?:\/\/(www|m)\.youtube\.com\/api\/timedtext(?=\?)(?=.*subtype=Translate)(?!.*[?&]lang=(?:en|ja|ko)(?:[-_][^&]*)?(?:&|$)).*$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/6d9ebd45-Translate.response.youtube-fix-v51-other.bundle.js#Type=Translate&Types=Translate&AutoCC=true&Position=Forward&Vendor=Google&ShowOnly=false&Languages%5B0%5D=AUTO&Languages%5B1%5D=ZH-HANS&LogLevel=WARN&Engine=auto,requires-body=true,binary-body-mode=true,timeout=60,tag=YouTube增强,enable={en2}
+http-request ^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:user-customization-service\/v1\/customize|nebula\/v1\/configuration\/attributes|remote-config-resolver\/v3\/configuration)\/?(?:\?[^#]*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/c2c3ef39-spotify-header.js,timeout=60,tag=Spotify,enable={en15}
+http-response ^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/casita\/v1\/home\/default\/?(?:\?[^#]*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/ffa76d03-spotify-home.js,requires-body=true,binary-body-mode=true,timeout=60,tag=Spotify,enable={en15}
+http-response ^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/browsita\/v.\/browse script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/fc87407a-spotify-search.js,requires-body=true,binary-body-mode=true,timeout=60,tag=Spotify,enable={en15}
+http-response ^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/scrollsita\/v[0-9]+\/scroll\/spotify:[^?#]+(?:\?[^#]*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/bd359ca5-spotify-lyrics.js,requires-body=true,binary-body-mode=true,timeout=60,tag=Spotify,enable={en15}
+http-response ^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/color-lyrics\/v2\/track\/[A-Za-z0-9]{22}(?:\/image\/[^/?#]+)?\/?(?:\?[^#]*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/bd359ca5-spotify-lyrics.js,requires-body=true,binary-body-mode=true,timeout=60,tag=Spotify,enable={en15}
+http-response ^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:extended-metadata\/v0\/extended-metadata|metadata\/4\/track\/[a-fA-F0-9]{32})(?:\?[^#]*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/bd359ca5-spotify-lyrics.js,requires-body=true,binary-body-mode=true,timeout=60,tag=Spotify,enable={en15}
+http-response ^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/connect-state\/v1\/devices\/[^/?#]+\/?(?:\?[^#]*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/bd359ca5-spotify-lyrics.js,requires-body=true,binary-body-mode=true,timeout=60,tag=Spotify,enable={en15}
+http-response ^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize|nebula\/v1\/configuration\/attributes|remote-config-resolver\/v3\/configuration)\/?(?:\?[^#]*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/e3f3e838-spotify-proto.js,requires-body=true,binary-body-mode=true,timeout=60,tag=Spotify,enable={en15}
+http-response ^https?:\/\/x\.com\/i\/api\/graphql\/[^\/]+\/(HomeTimeline|HomeLatestTimeline|TweetDetail|UserTweets|UserTweetsAndReplies|UserMedia|UserOriginalsTimeline|UserRepliesTimeline|UserRepostsTimeline|UserPhotoTimeline|UserVideoTimeline|UserHighlightsTweets|UserArticlesTweets|UserSuperFollowTweets|UserLiveTimeline|SearchTimeline|ListLatestTweetsTimeline|ListRankedTweetsTimeline|CommunityTweetsTimeline|ExplorePage|GenericTimelineById|Bookmarks|BookmarkFolderTimeline|Likes) script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/475af695-XClean.js,requires-body=true,timeout=60,tag=XClean X 网页净化与自动翻译,enable={en20}
+http-response ^https:\/\/x\.com\/(?!i\/api\/|sw\.js|manifest\.json) script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/475af695-XClean.js,requires-body=true,timeout=60,tag=XClean X 网页净化与自动翻译,enable={en20}
+http-response ^https:\/\/abs\.twimg\.com\/x-web\/xchat\/embed\/(?:[a-f0-9]{40}\/)?assets\/isStringUnion-[A-Za-z0-9_-]+\.js(?:\?[^#]*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/475af695-XClean.js,requires-body=true,timeout=60,tag=XClean X 网页净化与自动翻译,enable={en20}
+http-response ^https?:\/\/c\.apple\.news\/(?:(?!AgEk)AgE[A-Za-z0-9_-]+|P\/1\/[^/?#]+\/imgfile(?:\?|$)) script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/258e5267-AppleNewsBilingual.v4.js,requires-body=true,binary-body-mode=true,timeout=60,tag=Hey News！,enable={en24}
+http-response ^https?:\/\/(www\.|zh\.)?javhd\.com\/.*player_api script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/e59222c0-javhd.js,requires-body=true,binary-body-mode=true,timeout=60,tag=18av,enable={en29}
+http-response ^https?:\/\/(www\.|zh\.)?javhd\.com\/(zh\/studio\/room\/[\w-]+\/video\/[\w-]+|zh\/sex-categories|zh\/japanese-porn-videos|zh\/sex-videos|zh\/studio\/room|zh\/?$) script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/e59222c0-javhd.js,requires-body=true,binary-body-mode=true,timeout=60,tag=18av,enable={en29}
+http-response ^https?:\/\/(www\.|zh\.)?javhd\.com\/zh\/japanese-porn-videos\/category\/.+ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/e59222c0-javhd.js,requires-body=true,binary-body-mode=true,timeout=60,tag=18av,enable={en29}
+http-response ^https?:\/\/(www\.|zh\.)?javhd\.com\/api\/.* script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/e59222c0-javhd.js,requires-body=true,binary-body-mode=true,timeout=60,tag=18av,enable={en29}
+http-response ^https?:\/\/.*\.cdnjhd\.com\/.*\.m3u8(\?.*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/e59222c0-javhd.js,requires-body=true,binary-body-mode=true,timeout=60,tag=18av,enable={en29}
+http-response ^http:\/\/apps\.tltgame\.com\/api\/user\/updateStatus script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/4df0c3e5-xzimu-unlock.js,requires-body=true,timeout=60,tag=推特翻译,enable={en33}
+http-request ^http:\/\/apps\.tltgame\.com\/api\/task\/offline\/post script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/4df0c3e5-xzimu-unlock.js,requires-body=true,timeout=60,tag=推特翻译,enable={en33}
+http-response ^http:\/\/apps\.tltgame\.com\/api\/task\/offline\/post script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/4df0c3e5-xzimu-unlock.js,requires-body=true,timeout=60,tag=推特翻译,enable={en33}
+http-request ^http:\/\/47\.251\.39\.178:18080\/task\/runSegment script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/4df0c3e5-xzimu-unlock.js,requires-body=true,timeout=60,tag=推特翻译,enable={en33}
+http-request ^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/log_event(?:\?.*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/7733e249-yt-auto-header.js,timeout=60,tag=YouTube,enable={en36}
+http-request ^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/player(?:\?.*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/61a1f66d-yt-auto-request.js,requires-body=true,timeout=60,tag=YouTube,enable={en36}
+http-request ^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback(?:\?.*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/61a1f66d-yt-auto-request.js,requires-body=true,timeout=60,tag=YouTube,enable={en36}
+http-request ^https?:\/\/[\w-]+\.googlevideo\.com\/videoplayback(?:\?.*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/61a1f66d-yt-auto-request.js,requires-body=true,timeout=60,tag=YouTube,enable={en36}
+http-response ^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(navigation\/resolve_url|browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|offline\/get_download_action|get_watch|config|log_event)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/4ff6bf26-yt-auto-response.js,requires-body=true,binary-body-mode=true,timeout=60,tag=YouTube,enable={en36}
+http-response ^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback(?:\?.*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/4ff6bf26-yt-auto-response.js,requires-body=true,binary-body-mode=true,timeout=60,tag=YouTube,enable={en36}
+http-response ^https?:\/\/(?:(?:www|m)\.)?youtube\.com\/api\/timedtext\?(?:.*&)?ytqx_translate=zh-Hans(?:&|$) script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/4ff6bf26-yt-auto-response.js,requires-body=true,binary-body-mode=true,timeout=60,tag=YouTube,enable={en36}
+http-response ^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/get_panel(\?.*)?$ script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/e751ef81-ytm-lyrics.js,requires-body=true,binary-body-mode=true,timeout=60,tag=谷歌音乐歌词,enable={en38}
+http-response ^https?:\/\/(mgxhtj|nmobi|searchrecterm)\.kuwo\.cn\/(mgxh|mobi|recterm)\.s script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/75e7feec-kuwo.js,requires-body=true,timeout=60,tag=酷我音乐@奶思,enable={en42}
+http-response ^https?:\/\/audiobookpay\.kuwo\.cn\/a\.p script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/75e7feec-kuwo.js,requires-body=true,timeout=60,tag=酷我音乐@奶思,enable={en42}
+http-response ^https?:\/\/musicpay\.kuwo\.cn\/music\.pay script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/75e7feec-kuwo.js,requires-body=true,timeout=60,tag=酷我音乐@奶思,enable={en42}
+http-response ^https?:\/\/vip1\.kuwo\.cn\/vip\/(enc\/user\/vip\?op=ui|v\d\/theme\?op=gd) script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/75e7feec-kuwo.js,requires-body=true,timeout=60,tag=酷我音乐@奶思,enable={en42}
+http-response ^https?:\/\/vip1\.kuwo\.cn\/vip\/v\d\/user\/vip\?op=ui script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/75e7feec-kuwo.js,requires-body=true,timeout=60,tag=酷我音乐@奶思,enable={en42}
+http-response ^https?:\/\/api\.rr\.tv\/\w{3}\/level\/info script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/26050e48-rrtv_json.js,requires-body=true,timeout=60,tag=人人视频@奶思,enable={en53}
+http-response https://api.rr.tv/v3plus/index/channel\?pageNum=1&position=CHANNEL_INDEX script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/26050e48-rrtv_json.js,requires-body=true,timeout=60,tag=人人视频@奶思,enable={en53}
+http-response ^https?:\/\/api\.rr\.tv\/app\/config\/h5NativeBar script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/26050e48-rrtv_json.js,requires-body=true,timeout=60,tag=人人视频@奶思,enable={en53}
+http-response ^https?:\/\/api\.rr\.tv\/v3plus\/index\/channel\?pageNum=1&position=CHANNEL_MY script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/26050e48-rrtv_json.js,requires-body=true,timeout=60,tag=人人视频@奶思,enable={en53}
+http-response ^https?:\/\/api\.rr\.tv\/user\/privilege\/list script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/26050e48-rrtv_json.js,requires-body=true,timeout=60,tag=人人视频@奶思,enable={en53}
+http-response ^https?:\/\/api\.rr\.tv\/ad\/getAll script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/26050e48-rrtv_json.js,requires-body=true,timeout=60,tag=人人视频@奶思,enable={en53}
+http-response ^https?:\/\/api\.rr\.tv\/drama\/app\/get_combined_drama_detail script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/26050e48-rrtv_json.js,requires-body=true,timeout=60,tag=人人视频@奶思,enable={en53}
+http-response https://api.rr.tv/watch/v4 script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/26050e48-rrtv_json.js,requires-body=true,timeout=60,tag=人人视频@奶思,enable={en53}
+http-response https://api.rr.tv/user/profile script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/loon-rewrite/scripts/26050e48-rrtv_json.js,requires-body=true,timeout=60,tag=人人视频@奶思,enable={en53}
+
+[Mitm]
+hostname = *.googlevideo.com, www.youtube.com, m.youtube.com, s.youtube.com, youtubei.googleapis.com, spclient.wg.spotify.com, *.spclient.spotify.com, *.-spclient.wg.spotify.com, x.com, abs.twimg.com, c.apple.news, iadsdk.apple.com, *.iadsdk.apple.com, iadcontent.apple.com, iadmoo.apple.com, iadworkbench.apple.com, *.iad.apple.com, *.iad-apple.com, *.advp.apple.com, *.qwapi.com, qwapi.apple.com, banners.itunes.apple.com, javhd.com, www.javhd.com, zh.javhd.com, *.cdnjhd.com, apps.tltgame.com, 47.251.39.178, this-is-an-example.com, audiobookpay.kuwo.cn, mgxhtj.kuwo.cn, nmobi.kuwo.cn, searchrecterm.kuwo.cn, musicpay.kuwo.cn, vip1.kuwo.cn, api.rr.tv, us.l.qq.com, y.gtimg.cn
