@@ -1,0 +1,53 @@
+# 抖音漫游 v1-qx（源：talltze/module douyinroam.plugin 2026-12-26）
+# 评论/社交/核心 API 走「抖音评论IP」策略组，视频/CDN 直连
+# 拦截字节 HTTPDNS，防止纯 IP 绕过
+host, dig.bdurl.net, reject
+# 媒体/本地生活/资源更新直连（须在核心 API 之前）
+host-keyword, awememusic, direct
+host-keyword, local-services, direct
+host, life.douyin.com, direct
+host-keyword, life5-normal, direct
+host, gecko.zijieapi.com, direct
+host-keyword, gecko5-, direct
+host, mon.zijieapi.com, direct
+host, keyhub.zijieapi.com, direct
+host, timon.zijieapi.com, direct
+host, vcs.zijieapi.com, direct
+# 汽水音乐 & 开放平台直连
+host, beta-luna.douyin.com, direct
+host, music.douyin.com, direct
+host, qishui.douyin.com, direct
+host, im-open.douyin.com, direct
+host, webcast-open.douyin.com, direct
+host, webcast5-open-lf.douyin.com, direct
+host, content-open.douyin.com, direct
+# 视频/直播/图片/CDN 直连
+host-suffix, douyinvod.com, direct
+host-suffix, idouyinvod.com, direct
+host-suffix, douyinpic.com, direct
+host-suffix, idouyinpic.com, direct
+host-suffix, douyinstatic.com, direct
+host-suffix, idouyinstatic.com, direct
+host-suffix, douyincdn.com, direct
+host-suffix, idouyincdn.com, direct
+host-suffix, douyinliving.com, direct
+host-suffix, zjcdn.com, direct
+host-suffix, qznovelvod.com, direct
+host-suffix, fqnovelpic.com, direct
+host-suffix, fqnovelstatic.com, direct
+host-suffix, byteimg.com, direct
+host-suffix, bytemaimg.com, direct
+host-suffix, bytednsdoc.com, direct
+host-suffix, bytegecko.com, direct
+host-suffix, byteeffecttos.com, direct
+host-suffix, bytefcdn.com, direct
+host-suffix, bytetos.com, direct
+host-suffix, pstatp.com, direct
+host-suffix, ixiguavideo.com, direct
+# 评论/社交/核心 API 走代理组
+host-suffix, amemv.com, 抖音评论IP
+host-suffix, zijieapi.com, 抖音评论IP
+host-suffix, douyin.com, 抖音评论IP
+host-suffix, iesdouyin.com, 抖音评论IP
+host, aweme.snssdk.com, 抖音评论IP
+host, is.snssdk.com, 抖音评论IP
