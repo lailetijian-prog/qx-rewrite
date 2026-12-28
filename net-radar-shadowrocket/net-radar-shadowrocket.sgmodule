@@ -1,0 +1,7 @@
+#!name=网络诊断雷达·小火箭
+#!desc=出口 IP/纯净度/延迟/QUIC/流媒体/AI 可用性诊断，通知汇总。定时版每 15 分钟跑、只在出口或可用数变化时通知；手动版在小火箭「配置→脚本」里点它运行，每次都通知。小火箭不支持自定义面板组件，要大号卡片请用 Scripting 小火箭版。
+#!category=网络诊断
+
+[Script]
+网络诊断雷达 = type=cron,cronexp="*/15 * * * *",timeout=60,script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/net-radar-shadowrocket/net-radar-shadowrocket.js?v=1
+网络诊断雷达手动 = type=cron,cronexp="0 0 29 2 *",timeout=60,script-path=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/net-radar-shadowrocket/net-radar-shadowrocket.js?v=1,argument=MANUAL=1
