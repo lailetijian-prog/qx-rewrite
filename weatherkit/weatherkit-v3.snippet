@@ -1,0 +1,32 @@
+#!name =  iRingo: 🌤 WeatherKit
+#!desc = 参数在编辑页 Visual 面板调整（AQI标准默认中国 WAQI_InstantCast_CN），导入时资源解析器开；Storage=Argument，面板参数优先于 BoxJs 存量设置。\niOS 18 & macOS 15 & watchOS 11\n1.解锁全部天气功能\n2.修改空气质量数据\n3.修改下一小时降水数据\n4.修改天气数据\n5.修改天气预警数据
+#!openUrl = http://boxjs.com/#/app/iRingo.WeatherKit
+#!author = VirgilClyne[https://github.com/VirgilClyne],WordlessEcho[https://github.com/WordlessEcho],001[https://github.com/001ProMax],hhh2210[https://github.com/hhh2210]
+#!homepage = https://NSRingo.github.io/guide/Weather/weather-kit
+#!icon = https://developer.apple.com/assets/elements/icons/weatherkit/weatherkit-128x128.png
+#!category =  iRingo
+#!date = 2026-12-06 02:08:32
+#!version = 4.0.0-beta5-fix3-arg
+#!arg select AQI标准=WAQI_InstantCast_CN|WAQI_InstantCast_US|EU_EAQI
+#!arg switch 解锁全部天气功能=true
+
+#[filter_local]
+host, weather-analytics-events.apple.com, reject
+host-suffix, tthr.apple.com, reject
+host, tether.edge.apple, reject
+
+#[rewrite_local]
+# 🌤 WeatherKit.api.v1.availability.response
+{{{解锁全部天气功能}}} ^https?:\/\/weatherkit\.apple\.com\/api\/v1\/availability\/ url script-response-body https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/weatherkit/response.bundle.js?v=fix3#Storage=Argument&AirQuality.Calculate.Algorithm={{{AQI标准}}}
+# 🌤 WeatherKit.api.v1.airQualityScale.request
+^https?:\/\/weatherkit\.apple\.com\/api\/v1\/airQualityScale\/ url script-request-header https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/weatherkit/request.bundle.js?v=fix3#Storage=Argument&AirQuality.Calculate.Algorithm={{{AQI标准}}}
+# 🌤 WeatherKit.api.v1.weatherAlerts.response
+^https?:\/\/weatherkit\.apple\.com\/api\/v1\/weatherAlerts\?[^#]*&ids=[^&#]*-[0-9]{9}(?:&|$) url script-echo-response https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/weatherkit/request.bundle.js?v=fix3#Storage=Argument&AirQuality.Calculate.Algorithm={{{AQI标准}}}
+^https?:\/\/weatherkit\.apple\.com\/api\/v1\/weatherAlerts\?[^#]*&ids=-?[0-9]+(?:\.[0-9]+)?,-?[0-9]+(?:\.[0-9]+)?(?:&|$) url script-echo-response https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/weatherkit/request.bundle.js?v=fix3#Storage=Argument&AirQuality.Calculate.Algorithm={{{AQI标准}}}
+# 🌤 WeatherKit.api.v2.weather.response
+^https?:\/\/weatherkit\.apple\.com\/api\/v2\/weather\/ url script-response-body https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/weatherkit/response.bundle.js?v=fix3#Storage=Argument&AirQuality.Calculate.Algorithm={{{AQI标准}}}
+# 🌤 WeatherKit.api.v3.weather.response
+^https?:\/\/weatherkit\.apple\.com\/api\/v3\/weather\/ url script-response-body https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/weatherkit/response.bundle.js?v=fix3#Storage=Argument&AirQuality.Calculate.Algorithm={{{AQI标准}}}
+
+#[mitm]
+hostname = weatherkit.apple.com
