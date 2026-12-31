@@ -120,14 +120,31 @@ export function renderLoon({ date, scriptBase = "" }) {
 }
 
 /**
- * 生成 Quantumult X 重写（.quanx.conf）的文本，给「远程重写」引用：只有规则和 hostname 行，不能带 [rewrite_local] / [mitm] 段头。没有参数、没有面板：设置都在网页设置面板里改。
+ * 生成 Quantumult X 重写（.quanx.conf）的文本，给「远程重写」引用：只有规则和 hostname 行，不能带 [rewrite_local] / [mitm] 段头。
+ * 密钥、地址等仍在网页设置面板里改，不进参数；只把模型和温度做成 Visual 面板参数（#!arg select）：
+ * 默认「沿用设置页 / 沿用现状」时行为不变，改成具体值时盖过设置页存量。参数只拼在对话和账号名两个脚本链接的 # 后面，设置页和本地图片不带。
  * 需要请求体的用 script-analyze-echo-response（它会等请求体），其余用 script-echo-response。
- * @param {{scriptBase?:string}} options scriptBase 同 renderModule
+ * @param {{scriptBase?:string,version?:string}} options scriptBase 同 renderModule；version 用来给改过的脚本加缓存戳
  * @returns {string} 重写文件内容
  */
-export function renderQuanX({ scriptBase = "" }) {
+export function renderQuanX({ scriptBase = "", version = "" } = {}) {
 	const at = scriptUrl(scriptBase);
-	return [...HOOKS.map(({ name, pattern, wait }) => `${pattern} url ${wait ? "script-analyze-echo-response" : "script-echo-response"} ${at(name)}`), "", `hostname = ${HOSTS.join(", ")}`, ""].join("\n");
+	const panel = "#PanelModel={{{模型}}}&Temperature={{{温度}}}";
+	const bust = `?v=${version ? `${version}-` : ""}arg1`;
+	const lines = HOOKS.map(({ name, pattern, wait }) => {
+		const script = name === "request" || name === "account" ? `${at(name)}${bust}${panel}` : at(name);
+		return `${pattern} url ${wait ? "script-analyze-echo-response" : "script-echo-response"} ${script}`;
+	});
+	return [
+		`#!name=${NAME}（QX 参数化 arg1）`,
+		"#!desc=参数在编辑页 Visual 面板调整，导入时资源解析器开。模型默认沿用设置页、温度默认沿用现状（不带 temperature），不改面板时行为和原来一样；改成具体值时盖过设置页存量，密钥和地址仍用设置页里那份（Groq 等自定义服务商也一样）。只影响 Siri 对话和账号名显示，设置页里保存和测试仍按设置页配置。有些模型不接受 temperature，报错就切回沿用现状。",
+		"#!arg select 模型=沿用设置页|openai/gpt-oss-120b|openai/gpt-oss-20b",
+		"#!arg select 温度=沿用现状|0|0.2|0.5|0.7|1",
+		...lines,
+		"",
+		`hostname = ${HOSTS.join(", ")}`,
+		"",
+	].join("\n");
 }
 
 /** YAML 的单引号字符串：里面的单引号写两个 */

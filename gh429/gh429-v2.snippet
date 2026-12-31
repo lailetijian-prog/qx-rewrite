@@ -1,0 +1,21 @@
+#!name=Github 429 v2 参数化
+
+#!desc=解除 Github 429 限制；参数在编辑页 Visual 面板调整，导入时资源解析器开，语言默认 en-us 与原版一致
+
+#!date=2025-04-29
+
+#!author=PoetryU
+
+#!repo=https://github.com/PoetryU/Scientist
+
+#!category=PoetryU
+
+#!url=https://raw.githubusercontent.com/lailetijian-prog/qx-rewrite/main/gh429/gh429-v2.snippet
+
+#!arg select 语言=en-us|zh-cn|ja
+
+
+^https://.*\.githubusercontent\.com\/ url request-header (\r\n)Accept-Language:.+(\r\n) request-header $1Accept-Language: {{{语言}}}$2
+
+
+hostname = *.githubusercontent.com

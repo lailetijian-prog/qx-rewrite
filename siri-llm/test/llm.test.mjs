@@ -459,3 +459,24 @@ test("extractAnnotations / parseResponse：各家格式的网址引用统一成 
 	assert.deepEqual(parseResponse(200, JSON.stringify({ choices: [{ message: { content: "没有引用" } }] })), { text: "没有引用", toolCalls: [] });
 	assert.throws(() => parseResponse(200, `\n${JSON.stringify({ error: { message: "midstream failed" } })}`), /上游报错：midstream failed/);
 });
+
+test("buildRequest：QX 面板温度 / 模型排在额外请求体参数后面；没选温度时不带 temperature 字段", () => {
+	const base = {
+		Provider: "custom:ab12cd",
+		CustomIds: "ab12cd",
+		Custom_ab12cd_Format: "openai",
+		Custom_ab12cd_URL: "https://api.groq.com/openai/v1",
+		Custom_ab12cd_Key: "gsk-test",
+		Custom_ab12cd_Model: "openai/gpt-oss-120b",
+		Custom_ab12cd_Body: JSON.stringify({ temperature: 0.9, model: "extra-model" }),
+	};
+	const plain = JSON.parse(buildRequest(resolveConfig(base), "s", [text("x")]).body);
+	assert.equal(plain.temperature, 0.9, "没选面板温度时额外参数照旧生效");
+	assert.equal(plain.model, "extra-model");
+	const panel = JSON.parse(buildRequest(resolveConfig({ ...base, PanelModel: "openai/gpt-oss-20b", Temperature: "0" }), "s", [text("x")]).body);
+	assert.equal(panel.temperature, 0);
+	assert.equal(panel.model, "openai/gpt-oss-20b");
+	const noExtra = { ...base };
+	delete noExtra.Custom_ab12cd_Body;
+	assert.ok(!("temperature" in JSON.parse(buildRequest(resolveConfig(noExtra), "s", [text("x")]).body)));
+});

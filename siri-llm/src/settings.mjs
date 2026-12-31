@@ -20,10 +20,27 @@ export function readSettings() {
 }
 
 /**
- * 当前生效的参数：模块参数，再用面板里保存的设置盖在上面。所有脚本都从这里取配置。
+ * Quantumult X Visual 面板参数（conf 里 #!arg 声明、拼在脚本链接 # 后面）：只放模型名和温度，不放密钥。
+ * 它们和别的模块参数相反：面板改成非默认值时盖过设置页里保存的存量；保持默认值（哨兵值）时整项删掉，
+ * 沿用设置页 / 现状，行为和没有面板参数时一模一样。存量里就算有同名项也不算数，只认 $argument。
+ */
+const PANEL_SENTINELS = { PanelModel: "沿用设置页", Temperature: "沿用现状" };
+
+/**
+ * 当前生效的参数：模块参数，再用设置页里保存的设置盖在上面，最后 QX 面板参数（非默认值时）盖在最上面。
+ * 所有脚本都从这里取配置。设置页脚本（web）的链接不带面板参数，所以设置页里看到和测试的仍是存量配置。
  * @returns {Record<string, string>} 交给 resolveConfig 的参数
  */
-export const loadArgs = () => ({ ...parseArgument(globalThis.$argument), ...readSettings() });
+export function loadArgs() {
+	const argument = parseArgument(globalThis.$argument);
+	const merged = { ...argument, ...readSettings() };
+	for (const [name, sentinel] of Object.entries(PANEL_SENTINELS)) {
+		const value = String(argument[name] ?? "").trim();
+		if (value && value !== sentinel) merged[name] = value;
+		else delete merged[name];
+	}
+	return merged;
+}
 
 /**
  * 保存设置（调用前要先用 normalizeValues 校验）。

@@ -195,7 +195,8 @@ function setTools(body, tools, serverTools, shape) {
  */
 export function buildRequest(cfg, system, messages, { maxTokens = cfg.maxTokens, tools, serverTools } = {}) {
 	const headers = requestHeaders(cfg, { "Content-Type": "application/json" });
-	const finish = (url, body) => ({ url, headers, body: JSON.stringify({ ...body, ...cfg.body }) });
+	// 额外请求体参数照旧最后合并；只有 QX 面板选的模型 / 温度排在它后面，面板优先于设置页存量（含额外参数里写的 model / temperature）
+	const finish = (url, body) => ({ url, headers, body: JSON.stringify({ ...body, ...cfg.body, ...(cfg.temperature !== undefined && { temperature: cfg.temperature }), ...(cfg.modelOverridden && { model: cfg.model }) }) });
 	if (cfg.format === "anthropic") {
 		const body = {
 			model: cfg.model,

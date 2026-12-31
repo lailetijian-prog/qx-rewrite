@@ -1,5 +1,5 @@
 import { DEFAULT_COMPOSE_PROMPT } from "./compose.mjs";
-import { customProviderId, parseProviderId, readCustom, resolveCustom } from "./custom.mjs";
+import { customName, customProviderId, parseProviderId, readCustom, resolveCustom } from "./custom.mjs";
 import { DEFAULT_VISION_PROMPT } from "./vision.mjs";
 import { DEFAULT_PROVIDER, PROVIDERS, resolveProviderName, resolveServerTools } from "./providers.mjs";
 import { isGeminiURL, normalizeRelayURL } from "./urls.mjs";
@@ -215,14 +215,25 @@ export function resolveConfig(args) {
 	if (!name) return { ok: false, error: `Provider 填得不对（${text("Provider")}）。可以填：${Object.keys(PROVIDERS).join("、")}` };
 
 	const customId = parseProviderId(name);
-	const base = customId ? resolveCustom(args, customId) : resolveBuiltin(name, text);
-	if (!base.ok) return base;
+	// QX 面板选的模型（PanelModel，非默认值时由 loadArgs 放在最上面）：写进当前服务商的模型项再整理，
+	// 内置、自定义（如 Groq）、中转都一样生效，地址和密钥仍用设置页里那份，不动存量。
+	const panelModel = text("PanelModel").trim();
+	const modelOverride = panelModel && panelModel !== "沿用设置页" && !/\s/.test(panelModel) && panelModel.length <= 200 ? panelModel : "";
+	const effective = modelOverride ? { ...args, [customId ? customName(customId, "Model") : `${PROVIDERS[name].arg}Model`]: modelOverride } : args;
+	const resolved = customId ? resolveCustom(effective, customId) : resolveBuiltin(name, key => effective[key] ?? "");
+	if (!resolved.ok) return resolved;
+	const base = modelOverride ? { ...resolved, modelOverridden: true } : resolved;
+	// QX 面板温度：没选、选「沿用现状」或值不合规矩时不带 temperature 字段，和现状一致；选了才带（0 到 2）。
+	const temperatureText = text("Temperature").trim();
+	const temperatureValue = /^(?:\d+(?:\.\d+)?|\.\d+)$/.test(temperatureText) ? Number(temperatureText) : Number.NaN;
+	const temperature = temperatureValue >= 0 && temperatureValue <= 2 ? temperatureValue : undefined;
 
 	const search = text("WebSearch") === "1" ? resolveServerTools(base) : null;
 	const image = search?.exclusive ? null : resolveImage(args);
 	const maxTokens = Number.parseInt(text("MaxTokens"), 10);
 	return {
 		...base,
+		temperature,
 		...(search && { serverTools: search.tools }),
 		maxTokens: maxTokens > 0 ? maxTokens : undefined,
 		timeout: Math.min(TIMEOUT.max, Math.max(TIMEOUT.min, Number.parseInt(text("Timeout"), 10) || TIMEOUT.default)),

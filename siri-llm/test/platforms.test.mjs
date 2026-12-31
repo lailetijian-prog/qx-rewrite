@@ -118,11 +118,12 @@ test("Loon [Script]：旧语法 http-request <正则> script-path=…，参数�
 	assert.equal(tags.size, HOOKS.length, "每条的标签不重复");
 });
 
-test("Quantumult X：远程重写文件，只有规则和 hostname 行，没有段头、注释和参数；要读请求体的用 script-analyze-echo-response，其余用 script-echo-response", () => {
+test("Quantumult X：远程重写文件，没有段头；只有模型 / 温度两个 Visual 面板参数，拼在对话和账号名脚本链接后面；要读请求体的用 script-analyze-echo-response，其余用 script-echo-response", () => {
 	const all = lines(files["Quantumult X"]);
 	assert.ok(!all.some(line => /^\[.*\]$/.test(line)), "远程重写不能带段头，QX 会报 Invalid Line");
-	assert.ok(!all.some(line => /^\s*[#;]/.test(line)), "配置里没有注释");
-	const rules = all.filter(line => line && !line.startsWith("hostname = "));
+	assert.ok(all.includes("#!arg select 模型=沿用设置页|openai/gpt-oss-120b|openai/gpt-oss-20b"));
+	assert.ok(all.includes("#!arg select 温度=沿用现状|0|0.2|0.5|0.7|1"));
+	const rules = all.filter(line => line && !line.startsWith("#!") && !line.startsWith("hostname = "));
 	assert.equal(rules.length, HOOKS.length);
 	for (const [index, line] of rules.entries()) {
 		const match = /^(\S+) url (script-analyze-echo-response|script-echo-response) (\S+)$/.exec(line);
@@ -130,7 +131,7 @@ test("Quantumult X：远程重写文件，只有规则和 hostname 行，没有�
 		const name = HOOKS[index];
 		assert.equal(match[1], PATTERNS[name]);
 		assert.equal(match[2], surgeHook(name).body ? "script-analyze-echo-response" : "script-echo-response", `${name}`);
-		assert.equal(match[3], `${BASE}/SiriLLM.${name}.js`);
+		assert.equal(match[3], name === "request" || name === "account" ? `${BASE}/SiriLLM.${name}.js?v=1.2.3-arg1#PanelModel={{{模型}}}&Temperature={{{温度}}}` : `${BASE}/SiriLLM.${name}.js`);
 	}
 	assert.deepEqual(all.filter(line => line.startsWith("hostname = ")), [`hostname = ${HOSTS.join(", ")}`]);
 });
@@ -270,7 +271,7 @@ test("脚本路径：不给网址前缀就是文件名；前缀末尾有斜杠�
 	const local = { loon: renderLoon({ date: "d" }), quanx: renderQuanX({}), stash: renderStash({ version: "1", date: "d" }), shadowrocket: renderShadowrocket({ version: "1", date: "d" }) };
 	for (const name of HOOKS) {
 		assert.ok(local.loon.includes(`script-path=SiriLLM.${name}.js,`), `Loon ${name}`);
-		assert.ok(local.quanx.includes(` SiriLLM.${name}.js\n`), `QX ${name}`);
+		assert.ok(local.quanx.includes(name === "request" || name === "account" ? ` SiriLLM.${name}.js?v=arg1#PanelModel={{{模型}}}&Temperature={{{温度}}}\n` : ` SiriLLM.${name}.js\n`), `QX ${name}`);
 		assert.ok(local.stash.includes(`    url: SiriLLM.${name}.js\n`), `Stash ${name}`);
 		assert.ok(local.shadowrocket.includes(`script-path=SiriLLM.${name}.js,`), `Shadowrocket ${name}`);
 	}

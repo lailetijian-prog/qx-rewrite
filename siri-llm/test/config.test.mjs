@@ -323,3 +323,29 @@ test("视觉智能提示词：不填用内置的，填了用填的；和对话�
 	const other = resolveConfig({ GrokKey: "k", SystemPrompt: "S", ComposePrompt: "C" });
 	assert.equal(other.visionPrompt, DEFAULT_VISION_PROMPT);
 });
+
+test("QX 面板模型 / 温度：盖过自定义服务商（如 Groq）的存量模型，地址和密钥不动；默认不覆盖、不带温度", () => {
+	const groq = {
+		Provider: "custom:ab12cd",
+		CustomIds: "ab12cd",
+		Custom_ab12cd_Name: "Groq",
+		Custom_ab12cd_Format: "openai",
+		Custom_ab12cd_URL: "https://api.groq.com/openai/v1",
+		Custom_ab12cd_Key: "gsk-test",
+		Custom_ab12cd_Model: "openai/gpt-oss-120b",
+	};
+	const plain = resolveConfig(groq);
+	assert.equal(plain.model, "openai/gpt-oss-120b");
+	assert.equal(plain.temperature, undefined);
+	assert.equal(plain.modelOverridden, undefined);
+	const panel = resolveConfig({ ...groq, PanelModel: "openai/gpt-oss-20b", Temperature: "0.2" });
+	assert.equal(panel.model, "openai/gpt-oss-20b");
+	assert.equal(panel.modelOverridden, true);
+	assert.equal(panel.temperature, 0.2);
+	assert.equal(panel.baseURL, "https://api.groq.com/openai/v1");
+	assert.equal(panel.key, "gsk-test");
+	// 哨兵值和不合规矩的值当没选
+	assert.equal(resolveConfig({ ...groq, PanelModel: "沿用设置页", Temperature: "沿用现状" }).model, "openai/gpt-oss-120b");
+	assert.equal(resolveConfig({ ...groq, Temperature: "9" }).temperature, undefined);
+	assert.equal(resolveConfig({ ...groq, PanelModel: "带 空格" }).model, "openai/gpt-oss-120b");
+});

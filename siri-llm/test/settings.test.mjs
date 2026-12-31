@@ -118,3 +118,19 @@ test("账号信息脚本和 Surge 面板脚本也读合并后的配置", async (
 	await runPanel();
 	assert.match(surge.done[1].content, /对话 {2}中转 · panel-model/);
 });
+
+test("loadArgs：QX 面板参数非默认值时盖过设置页存量；保持默认值时整项删掉，沿用存量", () => {
+	surge.reset();
+	saveSettings({ set: { Provider: "custom:ab12cd", PanelModel: "存量里的假面板模型", Temperature: "9" } });
+	globalThis.$argument = "PanelModel=openai/gpt-oss-20b&Temperature=0.2";
+	assert.equal(loadArgs().PanelModel, "openai/gpt-oss-20b");
+	assert.equal(loadArgs().Temperature, "0.2");
+	globalThis.$argument = "PanelModel=沿用设置页&Temperature=沿用现状";
+	assert.ok(!("PanelModel" in loadArgs()));
+	assert.ok(!("Temperature" in loadArgs()));
+	// 设置页脚本链接不带面板参数：存量里的同名项同样不算数
+	globalThis.$argument = undefined;
+	assert.ok(!("PanelModel" in loadArgs()));
+	assert.ok(!("Temperature" in loadArgs()));
+	clearSettings();
+});
