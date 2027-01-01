@@ -100,8 +100,7 @@ var BILI_APP = (function () {
     live: 'https://api.live.bilibili.com',
     pass: 'https://passport.bilibili.com'
   };
-  var UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 ' +
-           '(KHTML, like Gecko) Version/17.4 Safari/605.1.15';
+  var UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1';
   var K = {
     ck: 'bili_ck_v1',
     qr: 'bili_qr_v1',
@@ -412,12 +411,12 @@ var BILI_APP = (function () {
   }
 
   function apiPopular(cookie, cb) {
-    breq({ url: API.main + '/x/web-interface/popular?ps=5&pn=1', cookie: cookie }, function (err, r) {
+    breq({ url: API.main + '/x/web-interface/popular?ps=30&pn=1', cookie: cookie }, function (err, r) {
       if (err) return cb('网络错误：' + err);
       var list = (r.json && r.json.data && r.json.data.list) || [];
       for (var i = 0; i < list.length; i++) {
         if (list[i] && list[i].bvid) {
-          return cb(null, { aid: list[i].aid, bvid: list[i].bvid, title: esc(list[i].title) });
+          return cb(null, { aid: list[i].aid, bvid: list[i].bvid, title: esc(list[i].title), list: list.filter(function(x){return x&&x.bvid;}).slice(0,8) });
         }
       }
       cb('未取到可操作的视频');
@@ -440,6 +439,16 @@ var BILI_APP = (function () {
     });
   }
 
+  function apiHeartbeat(cookie, v, cb) {
+    var csrf = csrfOf(cookie);
+    ensureBuvid(cookie, function (ck) {
+      breq({ method: 'post', url: API.main + '/x/click-interface/web/heartbeat', cookie: ck,
+        body: 'bvid=' + encodeURIComponent(v.bvid) + '&played_time=30&csrf=' + encodeURIComponent(csrf),
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        referer: 'https://www.bilibili.com/' }, function () { cb(); });
+    });
+  }
+
   function apiShare(cookie, v, cb) {
     var csrf = csrfOf(cookie);
     if (!csrf) return cb('Cookie 缺少 bili_jct，无法执行分享任务');
@@ -456,7 +465,7 @@ var BILI_APP = (function () {
         if (err) return cb('网络错误：' + err);
         var j = r.json;
         if (j && j.code === 0) return cb(null, { ok: true, text: '分享成功' });
-        cb(null, { ok: false, text: (j && esc(j.message)) || '分享失败', code: j ? j.code : -1 });
+        cb(null, { ok: false, text: ((j && esc(j.message)) || '分享失败') + (j ? ' code=' + j.code : ''), code: j ? j.code : -1 });
       });
     });
   }
@@ -477,7 +486,7 @@ var BILI_APP = (function () {
         if (err) return cb('网络错误：' + err);
         var j = r.json;
         if (j && j.code === 0) return cb(null, { ok: true, text: '投币 ' + n + ' 枚成功' });
-        cb(null, { ok: false, text: (j && esc(j.message)) || '投币失败', code: j ? j.code : -1 });
+        cb(null, { ok: false, text: ((j && esc(j.message)) || '投币失败') + (j ? ' code=' + j.code : ''), code: j ? j.code : -1 });
       });
     });
   }
@@ -618,10 +627,18 @@ var BILI_APP = (function () {
         if (x.reward.share) { x.tasks.push('分享任务：已完成'); return next(); }
         apiPopular(x.cookie, function (err, v) {
           if (err) { x.tasks.push('分享任务：跳过（' + err + '）'); return next(); }
-          apiShare(x.cookie, v, function (err2, res) {
-            x.tasks.push('分享任务：' + (err2 ? '失败（' + err2 + '）' : (res.ok ? '成功' : '失败（' + res.text + '）')));
-            if (!res || !res.ok) x.failed = true;
-            next();
+          apiHeartbeat(x.cookie, v, function () {
+            var idx = 0;
+            (function tryShare() {
+              var vv = (v.list && v.list[idx]) || v;
+              apiShare(x.cookie, vv, function (err2, res) {
+                if ((!err2 && res && res.ok) || ++idx >= 3 || !(v.list && v.list[idx])) {
+                  x.tasks.push('分享任务：' + (err2 ? '失败（' + err2 + '）' : (res.ok ? '成功' : '失败（' + res.text + '）')));
+                  if (!res || !res.ok) x.failed = true;
+                  next();
+                } else tryShare();
+              });
+            })();
           });
         });
       },
@@ -631,11 +648,17 @@ var BILI_APP = (function () {
         if (x.reward.coins) { x.tasks.push('投币任务：已完成'); return next(); }
         apiPopular(x.cookie, function (err, v) {
           if (err) { x.tasks.push('投币任务：跳过（' + err + '）'); return next(); }
-          apiCoin(x.cookie, v, c.coin, function (err2, res) {
-            x.tasks.push('投币任务：' + (err2 ? '失败（' + err2 + '）' : (res.ok ? '成功（投出 ' + c.coin + ' 枚）' : '失败（' + res.text + '）')));
-            if (!res || !res.ok) x.failed = true;
-            next();
-          });
+          var idx = 0;
+          (function tryCoin() {
+            var vv = (v.list && v.list[idx]) || v;
+            apiCoin(x.cookie, vv, c.coin, function (err2, res) {
+              if ((!err2 && res && res.ok) || ++idx >= 5 || !(v.list && v.list[idx])) {
+                x.tasks.push('投币任务：' + (err2 ? '失败（' + err2 + '）' : (res.ok ? '成功（投出 ' + c.coin + ' 枚）' : '失败（' + res.text + '）')));
+                if (!res || !res.ok) x.failed = true;
+                next();
+              } else tryCoin();
+            });
+          })();
         });
       }
     ], ctx, function (err) {
