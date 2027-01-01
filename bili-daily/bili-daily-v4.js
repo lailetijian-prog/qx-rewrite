@@ -16,6 +16,8 @@ var $httpClient={};
   if(typeof $request!=="undefined"){
     var a={}; arg.split("&").forEach(function(kv){var i=kv.indexOf("="); if(i>0)a[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1))});
     if(a.share!==undefined){cfg={share:a.share,coin:a.coin,notifyFail:a.notifyFail,autoQr:a.autoQr}; $prefs.setValueForKey(JSON.stringify(cfg),"bili_daily_cfg_v2");}
+    try{var hd=$request.headers||{},ck="";Object.keys(hd).forEach(function(k){if(k.toLowerCase()==="cookie")ck=hd[k]});
+    if(ck&&ck.indexOf("SESSDATA=")>=0&&ck.indexOf("bili_jct=")>=0){var o={};try{o=JSON.parse($prefs.valueForKey("bili_ck_v1")||"{}")}catch(e){} o.cookie=ck;o.at=Math.floor(Date.now()/1000);o.invalid=false;$prefs.setValueForKey(JSON.stringify(o),"bili_ck_v1");console.log("[bili-daily] v4 full cookie captured len="+ck.length);}}catch(e){}
     mode="trigger";
     console.log("[bili-daily] v4 capture-trigger autoQr="+(cfg.autoQr||"false"));
   }
